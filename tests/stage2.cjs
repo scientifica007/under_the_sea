@@ -31,8 +31,22 @@ const negative=function negative(Tide){
  g.time=2.5;g.p.fire=0;g.action('shoot');tick(.4);check(g.hits[1]===1&&!g.freed[1],'two hits');g.p.fire=0;g.action('shoot');tick(.4);check(g.freed[1],'second hit');
  g.p.x=7035;g.p.y=218;g.time=2;g.p.fire=0;g.action('shoot');tick(.4);check(g.hits[2]===0,'relays required');
  g.relays=[true,true];g.p.fire=0;g.action('shoot');tick(.4);check(g.hits[2]===1,'relay unlocks shield');
- g.spawn=[6090,218];g.p.x=6205;g.p.y=218;g.safety=0;g.time=3.8; // vent offset 3.1: phase 1.5
- tick(.025);check(g.deaths===1&&g.fall>0,'vent damage');tick(1);check(g.p.x===6090&&g.key&&g.freed[1]&&g.relays.every(Boolean),'checkpoint retains progress');
+ g.spawn=[5570,218];g.p.x=6205;g.p.y=218;g.safety=0;g.time=3.8; // vent offset 3.1: phase 1.5
+ tick(.025);check(g.deaths===1&&g.fall>0,'vent damage');tick(1);check(g.p.x===5570&&g.key&&g.freed[1]&&g.relays.every(Boolean),'checkpoint retains progress');
  return n;
 };
 for(const treasure of [true,false])console.log(treasure,route(Tide,treasure));console.log('negative checks',negative(Tide));
+
+const checkpointTests=function checkpointTests(Tide){
+ let n=0;const check=(v,m)=>{if(!v)throw Error(m);n++;};
+ check(Tide.checkpoints.length===6,'six flags');
+ for(const [x,y] of Tide.checkpoints){
+  const g=new Tide.Run();g.briefed=true;g.key=true;g.freed=[true,true,true];g.relays=[true,true];g.p.x=x;g.p.y=y;g.p.v=0;g.p.vy=0;g.p.ground=true;
+  g.tick(Tide.STEP);check(g.spawn[0]===x&&g.spawn[1]===y,'activate '+x);
+  g.lose('test');for(let i=0;i<120;i++)g.tick(Tide.STEP);check(g.p.x===x&&g.p.y===y&&g.count===3&&g.key&&g.relays.every(Boolean),'recover '+x);
+ }
+ for(const [x,y] of [[1590,218],[2680,218],[3410,122],[3780,218],[4760,218],[5160,170],[6090,218],[6560,178],[7480,218],[8110,218]]){
+  const g=new Tide.Run();g.briefed=true;g.freed=[true,true,true];g.p.x=x;g.p.y=y;g.safety=2;g.tick(Tide.STEP);check(g.spawn[0]===130,'removed '+x);
+ }return n;
+};
+console.log('checkpoint checks',checkpointTests(Tide));
