@@ -87,6 +87,7 @@
 </main>
 <script src="./art/pixels.js"></script>
 <script src="./art/crew.js"></script>
+<script src="./art/pilot-sprite.js"></script>
 <script src="./art/ocean.js"></script>
 <script src="./art/cover.js"></script>
 <script src="./art/buildings.js"></script>
@@ -94,6 +95,6 @@
 <script src="./art/stage.js"></script>
 <script src="./audio.js"></script>
 <script src="./app.js"></script>
-<script>mountTide();</script>
+<script>PilotSprite.ready.then(()=>mountTide());</script>
 </body>
 </html>
