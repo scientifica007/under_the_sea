@@ -50,7 +50,7 @@ function mountTide(run=new Tide.Run(Sound.play),live=true){
     if(talk){
       const [kind,text]=run.speech[0];
       label($('#speaker'),Tide.names[kind]);label($('#line'),text);
-      drawIcon($('#portrait'),()=>Crew.diver(kind,26,kind==='pet'?39:46,1,'idle',-1,kind==='pet'?1.42:1.1));
+      drawIcon($('#portrait'),()=>Crew.diver(kind,26,kind==='pet'?39:47,1,'idle',-1,kind==='pet'?1.42:kind==='pilot'||kind==='anchor'?.98:.88));
     }
     if(mode==='help'){
       const pause=returnMode==='play';
