@@ -50,7 +50,7 @@ function mountTide(run=new Tide.Run(Sound.play),live=true){
     if(talk){
       const [kind,text]=run.speech[0];
       label($('#speaker'),Tide.names[kind]);label($('#line'),text);
-      drawIcon($('#portrait'),()=>Crew.diver(kind,26,kind==='pet'?39:46,1,'idle',-1,kind==='pet'?1.42:1.1));
+      drawIcon($('#portrait'),()=>kind==='plankton'?Stage.plankton(25,43,1,1.35):Crew.diver(kind,26,kind==='pet'?39:46,1,'idle',-1,kind==='pet'?1.42:1.1));
     }
     if(mode==='help'){
       const pause=returnMode==='play';
@@ -58,7 +58,7 @@ function mountTide(run=new Tide.Run(Sound.play),live=true){
       label($('#resume'),pause?'متابعة اللعب':'عودة');
       show('#again',pause);
       show('#mobileHint',touch);
-      label($('#explain'),pause?run.tip:'حرّر القناديل الثلاثة: أصب قفل كل قفص بفقاعة. اعبر الفجوات واستعمل المصعد. أطلق الفقاعات لإبطاء القناديل المتوحشة.');
+      label($('#explain'),pause?run.tip:'اجمع المفتاح، واعبر بالطوّافة. أصب الأقفال عندما تنطفئ الدروع، وانتظر هدوء الينابيع. عطّل المرحّلين بالفقاعات. تحدّث إلى أصدقائك بالنقر على E.');
     }
     if(mode==='win'){
       drawIcon($('#prize'),()=>{
