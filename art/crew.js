@@ -93,8 +93,19 @@ const Crew=(function makeCrew(Pixel){
           limb(0,-26,0,-32,sea,4);
           oval(0,-39,10,8,sea);rect(-5,-44,8,1,'#bde4c8');
           oval(-1,-31,7,8,sea);
-          eye(-4,-34,4,6,'#9e454b',blink,sea);eye(3,-34,4,6,'#9e454b',blink,sea);
-          rect(-7,-37,7,2,sea);rect(0,-37,7,2,sea);line(-7,-35,-1,-35,shadow);line(0,-35,6,-35,shadow);
+          // Draw two distinct eyes; no straight eyelid stripe crosses the sclera.
+          for(const X of [-4,4]){
+            if(blink){
+              path([X-2,-34,X,-33,X+2,-34],ink);
+            }else{
+              oval(X,-34,3,6,'#fff8ce');
+              // A rounded upper eyelid follows the eye's own contour.
+              ell(X,-38,2,1,sea);
+              rect(X,-36,2,5,'#9e454b');
+              rect(X+1,-35,1,3,black);
+              rect(X,-36,1,1,'#fff8ce');
+            }
+          }
           oval(5,-27,4,7,sea);rect(5,-29,1,4,'#a8dcc6');
           path([-5,-25,-2,-26,0,-25],ink);
         });
