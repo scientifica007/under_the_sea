@@ -1,4 +1,4 @@
-# المرحلة الثالثة: منارة الأعماق
-
-نسخة تطويرية مبنية على PAB-001. ثلاث محطات طاقة، تيارات معاكسة، حراس آليون، أربعة أعلام حفظ، ومواجهة آلة بلانكتون بثلاث إصابات. التحكم: الأسهم، Space، E، F. لا موسيقى. نتائج اختبارات المنطق: [{"test":"brief","pass":true},{"test":"station 1","pass":true},{"test":"station 2","pass":true},{"test":"station 3","pass":true},{"test":"checkpoint","pass":true},{"test":"shield","pass":true},{"test":"boss 1","pass":true},{"test":"boss 2","pass":true},{"test":"boss 3","pass":true},{"test":"win","pass":true},{"test":"platform 0","pass":true},{"test":"platform 1","pass":true},{"test":"platform 2","pass":true},{"test":"platform 3","pass":true},{"test":"platform 4","pass":true},{"test":"platform 5","pass":true},{"test":"platform 6","pass":true},{"test":"platform 7","pass":true}]
-اختبار المتصفح واللعب البشري مطلوب.
+# Stage 3 Rebuild
+Moving raft, elevated key, timed ordered relays, periodic floor hazards, two shield cycles, three boss phases, reset on boss death.
+Tests: [["brief",true],["key required",true],["key pickup",true],["station 1",true],["relay order enforced",true],["relay timer",true],["timer expiry",true],["two relays",true],["station 2",true],["shutter closed",true],["shutter hit1",true],["one hit per cycle",true],["shutter hit2",true],["boss checkpoint",true],["boss shield",true],["boss phase 1",true],["boss re-shield 1",true],["boss phase 2",true],["boss re-shield 2",true],["boss phase 3",true],["win",true],["raft boarding",true],["raft carries player",true],["raft exit",true],["jet hazard",true],["boss reset on death",true],["render calls smoke",true]]
+Actual browser and human play pending.
