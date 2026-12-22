@@ -1,0 +1,4 @@
+# المرحلة الثالثة: منارة الأعماق
+
+نسخة تطويرية مبنية على PAB-001. ثلاث محطات طاقة، تيارات معاكسة، حراس آليون، أربعة أعلام حفظ، ومواجهة آلة بلانكتون بثلاث إصابات. التحكم: الأسهم، Space، E، F. لا موسيقى. نتائج اختبارات المنطق: [{"test":"brief","pass":true},{"test":"station 1","pass":true},{"test":"station 2","pass":true},{"test":"station 3","pass":true},{"test":"checkpoint","pass":true},{"test":"shield","pass":true},{"test":"boss 1","pass":true},{"test":"boss 2","pass":true},{"test":"boss 3","pass":true},{"test":"win","pass":true},{"test":"platform 0","pass":true},{"test":"platform 1","pass":true},{"test":"platform 2","pass":true},{"test":"platform 3","pass":true},{"test":"platform 4","pass":true},{"test":"platform 5","pass":true},{"test":"platform 6","pass":true},{"test":"platform 7","pass":true}]
+اختبار المتصفح واللعب البشري مطلوب.
