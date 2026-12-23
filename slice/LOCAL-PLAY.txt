@@ -1,4 +1,4 @@
-UNDER THE SEA — Vertical Slice 01 / 0.8.1 candidate
+UNDER THE SEA — Vertical Slice 01 / 0.8.2 candidate
 
 Offline local test; extract the archive first.
 Ubuntu / Linux:
@@ -15,3 +15,5 @@ Judge visual beauty, fun, story, character identity and desire to return; note c
 The whole five-chapter adventure is not implemented. This is the first vertical slice, not a release.
 Use the local server rather than double-clicking HTML to keep asset loading and saves predictable.
 Existing published game is unaffected. Private/local evaluation only.
+
+Start the adventure or use the optional practice mode; training does not change story saves.
