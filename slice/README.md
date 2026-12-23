@@ -20,3 +20,5 @@ Restored published cast renderer, retained Gemini pilot and existing mechanics. 
 
 ## 0.8.1 — HAT-001 guidance for young children
 Owner observed unclear dialogues and objectives despite successful completion and enjoyable return exploration. Added concise Arabic instructions, a persistent mission card with direction arrow and nine-step progress, in-world directional markers, region-sensitive next actions, explicit controls and shorter dialogues. Optional postcard remains optional and exploration remains unrestricted. No change to collision geometry or character assets. Model checks: [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}},57]. Browser verification pending; human comprehension not yet measured.
+
+Follow-up: avoid reversing guidance after stepping off the ferry or landing on the far bank. Added directional cases; [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}},66].

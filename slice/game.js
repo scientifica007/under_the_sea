@@ -39,12 +39,12 @@ function mission(g){
   if(!g.partner)return task('اطلب مساعدة بسيط','اقترب منه واضغط E ليفتح الحاجز.',270,'E');
   const back=g.complete;
   if(g.riding&&(!g.complete||!g.postcard))return task('أنت فوق الصدفة!',back?'انتظر اقترابها من اليسار ثم اقفز.':'انتظر اقترابها من اليمين ثم اقفز.',back?1655:1925,'Space');
-  if(x>=1550&&x<=1980&&(!g.complete||back))return task('اعبر على الصدفة',back?'انتظرها ثم اقفز يسارًا نحوها.':'انتظرها ثم اقفز يمينًا نحوها.',g.ferryX,'Space');
-  if((!g.complete||!g.postcard)&&((x>=390&&x<600)||(x>=1200&&x<1400))){
-   const dest=x<600?(back?460:590):(back?1280:1390);
+  if((!back&&x>=1550&&x<1900)||(back&&!g.postcard&&x>1690&&x<=2020))return task('اعبر على الصدفة',back?'انتظرها ثم اقفز يسارًا نحوها.':'انتظرها ثم اقفز يمينًا نحوها.',g.ferryX,'Space');
+  if((!g.complete&&((x>=390&&x<575)||(x>=1200&&x<1370)))||(back&&!g.postcard&&((x>480&&x<=650)||(x>1300&&x<=1430)))){
+   const dest=x<700?(back?460:590):(back?1280:1390);
    return task('اقفز فوق الفجوة',back?'اضغط سهم اليسار مع Space.':'اضغط سهم اليمين مع Space.',dest,'Space');
   }
-  if(x>=610&&x<880&&!g.distracted)return task('أبعد القنديل','واجه القنديل واضغط F، ثم مر بسرعة.',g.jelly.x,'F');
+  if(x>=610&&x<880&&!g.distracted&&(!back?x<g.jelly.x+20:!g.postcard&&x>g.jelly.x-20))return task('أبعد القنديل','واجه القنديل واضغط F، ثم مر بسرعة.',g.jelly.x,'F');
   if(!g.recorder)return task('خذ جهاز ساندي','اقترب من الصندوق المضيء واضغط F.',1070,'F');
   if(!g.complete)return task('سلّم الجهاز إلى ساندي','تابع نحو اليمين، وعند ساندي اضغط E.',2170,'E');
   if(!g.postcard)return task('مهمة إضافية: عد إلى الحي','اتجه يسارًا إلى المخرج. ابحث قرب المطعم.',100,'E');
