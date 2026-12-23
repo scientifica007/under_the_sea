@@ -1,0 +1,40 @@
+name: UTS P02 Full Adventure Alpha
+on:
+  push:
+    branches: ['production/full-adventure-alpha']
+    paths: ['slice/**', 'art/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify Node and browser
+        run: |
+          node --version
+          google-chrome --version
+      - name: Model routes
+        run: |
+          node slice/test.cjs
+          node slice/alpha-test.cjs
+      - name: Actual headless browser and screenshots
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node slice/browser-qa.cjs
+      - name: Package local playable candidate
+        if: success()
+        run: |
+          mkdir -p qa-evidence
+          zip -q -r qa-evidence/UTS-P02-0.9.0-local.zip art fonts slice game.js audio.js
+          zip -q -j qa-evidence/UTS-P02-0.9.0-local.zip slice/LOCAL-PLAY.txt
+      - name: Preserve QA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uts-p02-alpha-evidence
+          path: qa-evidence/
+          if-no-files-found: warn
+          retention-days: 14
