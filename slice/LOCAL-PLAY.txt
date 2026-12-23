@@ -1,0 +1,17 @@
+UNDER THE SEA — Vertical Slice 01 / 0.8.0 candidate
+
+Offline local test; extract the archive first.
+Ubuntu / Linux:
+  cd to this extracted directory.
+  python3 -m http.server 8000 --bind 127.0.0.1
+  Open http://127.0.0.1:8000/slice/ in Firefox or Chrome.
+  Ctrl+C stops the local server.
+
+Arrow keys move; Space jumps; E interacts; F bubbles; Esc pauses.
+No music, accounts, external requests or installation of dependencies.
+Finish the opening story, then optionally return to the city and look for the postcard.
+Export diagnostics from the header after playing; share only if you wish.
+Judge visual beauty, fun, story, character identity and desire to return; note confusing or boring scenes.
+The whole five-chapter adventure is not implemented. This is the first vertical slice, not a release.
+Use the local server rather than double-clicking HTML to keep asset loading and saves predictable.
+Existing published game is unaffected. Private/local evaluation only.

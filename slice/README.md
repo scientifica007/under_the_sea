@@ -14,3 +14,6 @@ Visual review of successful Chromium run 51346775912: diner and cast improved, b
 
 ## 0.7.1 — owner-reported cast regression
 Restored published cast renderer, retained Gemini pilot and existing mechanics. Two source scripts verified identical to latest published preview. Added 36 exact raster comparisons and cast lineup to real browser QA. See [ART-R01](ART-R01.md). New CI results pending.
+
+## 0.8.0 — acceptance candidate instrumentation
+0.7.1 CI 51351119968 passed 102 model assertions, 10 browser checks, 36 exact cast comparisons and 9 real scene captures. No further character redesign. New read-only QA telemetry verifies combined keyboard movement/jump/bubble, actual briefing, capture, delivery, persistence and emulated multitouch. Added 120-second actual Canvas benchmark (5-second warmup) and local playable archive on successful CI. CI FPS does not represent owner hardware. All new tests and archive pending CI results. No public deployment.
