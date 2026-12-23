@@ -5,3 +5,6 @@ Browser QA automation: `node slice/browser-qa.cjs` (Node 22+, installed Chrome/C
 
 ## 0.5.0 — visual review and corrective pass
 Actual Chromium 159 run 51345769440 passed nine browser checks, eight real Canvas views and 99 model assertions; artifact 17667468550 inspected visually. The cabin is strong, diner was too empty, coral motifs repeated too regularly, NPC silhouettes weak and QA views sometimes overlapped player/NPC. Corrective pass: slice-specific Patrick, Squidward, Krabs and Sandy pixel rendering, distinct restaurant furniture and trims, spaced and varied coral clusters, Sandy field shelter, corrected Gary portrait, new QA positions. Archived assets remain unchanged. A new CI run is required to verify and inspect these modifications. No Pages deployment.
+
+## 0.6.0 — spatial identity
+Visual review of successful Chromium run 51346775912: diner and cast improved, but street, chase and fields shared the same horizon and rock floor. New independent SliceWorld renderer: urban layered skyline and paved street, violet rocky chase horizon, turquoise kelp and jellyfish fields, distinctive signs and lights, cached background layers. Collision geometry and story unchanged; old art preserved. Browser QA additionally exercises simultaneous real keyboard motion/jump/bubble (smoke only, not detailed motion correctness). New CI verification pending.
