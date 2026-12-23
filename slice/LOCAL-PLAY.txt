@@ -1,4 +1,4 @@
-UNDER THE SEA — Vertical Slice 01 / 0.8.0 candidate
+UNDER THE SEA — Vertical Slice 01 / 0.8.1 candidate
 
 Offline local test; extract the archive first.
 Ubuntu / Linux:

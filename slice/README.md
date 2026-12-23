@@ -17,3 +17,6 @@ Restored published cast renderer, retained Gemini pilot and existing mechanics. 
 
 ## 0.8.0 — acceptance candidate instrumentation
 0.7.1 CI 51351119968 passed 102 model assertions, 10 browser checks, 36 exact cast comparisons and 9 real scene captures. No further character redesign. New read-only QA telemetry verifies combined keyboard movement/jump/bubble, actual briefing, capture, delivery, persistence and emulated multitouch. Added 120-second actual Canvas benchmark (5-second warmup) and local playable archive on successful CI. CI FPS does not represent owner hardware. All new tests and archive pending CI results. No public deployment.
+
+## 0.8.1 — HAT-001 guidance for young children
+Owner observed unclear dialogues and objectives despite successful completion and enjoyable return exploration. Added concise Arabic instructions, a persistent mission card with direction arrow and nine-step progress, in-world directional markers, region-sensitive next actions, explicit controls and shorter dialogues. Optional postcard remains optional and exploration remains unrestricted. No change to collision geometry or character assets. Model checks: [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}},57]. Browser verification pending; human comprehension not yet measured.
