@@ -8,3 +8,6 @@ Actual Chromium 159 run 51345769440 passed nine browser checks, eight real Canva
 
 ## 0.6.0 — spatial identity
 Visual review of successful Chromium run 51346775912: diner and cast improved, but street, chase and fields shared the same horizon and rock floor. New independent SliceWorld renderer: urban layered skyline and paved street, violet rocky chase horizon, turquoise kelp and jellyfish fields, distinctive signs and lights, cached background layers. Collision geometry and story unchanged; old art preserved. Browser QA additionally exercises simultaneous real keyboard motion/jump/bubble (smoke only, not detailed motion correctness). New CI verification pending.
+
+## 0.7.0 — interactive chase
+0.6.0 CI run 51348888031 passed 99 model assertions, 10 browser checks and nine actual scene renders; artifact 17670350214 reviewed. New chase obstacle: runaway parcel can be deflected with a bubble or jumped over, with immediate visual/audio feedback. Retry resets the obstacle; telemetry distinguishes methods. Reduced opacity of tall coral around the recorder and added subtle player contrast. New full route checks: [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}}]. Actual browser verification of this increment pending. No Pages deployment.
