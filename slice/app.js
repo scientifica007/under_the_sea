@@ -25,7 +25,7 @@ $('start').onclick=()=>{Sound.ready();menuOpen=false;$('welcome').hidden=true;$(
 if(new URLSearchParams(location.search).has('qa'))Object.defineProperty(window,'UTS_QA',{value:Object.freeze({read:()=>({
   scene:g.scene,x:g.p.x,y:g.p.y,jumps:g.jumps,shots:g.shots,held:g.held,delivered:g.delivered,briefed:g.briefed,
   paused,keys:[...keys],cardMode,chapter:g.chapter,won:g.won,cargo:g.a.cargo,seen:[...g.a.seen],rescued:g.a.rescue,
-  activity:g.diagnostics().story_seconds
+  activity:g.diagnostics().story_seconds,streetRock:g.streetRock,travel:g.travel
 })}),configurable:false});
 function renderStory(){
   const cards=StoryCards[cardMode],card=cards[cardIndex],idx=Voyage.books.indexOf(cardMode);
@@ -118,7 +118,7 @@ $('export').onclick=()=>{
   tickCard();
   const data={...g.diagnostics(),frame_timing:metrics(),save_status:saveState,practice,open_card:cardMode?{id:cardMode,seconds:+cardSeconds.toFixed(2),pages:read}:null};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='uts-p02-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.href=URL.createObjectURL(blob);a.download='uts-p03-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 const put=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v};
 function portrait(name){

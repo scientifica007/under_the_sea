@@ -398,7 +398,7 @@ const Voyage=(()=>{
       this.bubbles=this.bubbles.filter(b=>b.life>0);
     }
     tick(dt,dir=0){
-      if(this.speech.length){super.tick(dt,dir);return;}
+      if(this.speech.length){if(this.scene==='chase')this.travel=Math.max(0,this.travel-dt);super.tick(dt,dir);return;}
       if(this.noticeTTL>0){this.noticeTTL-=dt;if(this.noticeTTL<=0)this.notice='';}
       this.blink=Math.max(0,this.blink-dt);this.travel=Math.max(0,this.travel-dt);
       if(!activeZone(this.scene)){
@@ -462,7 +462,7 @@ const Voyage=(()=>{
       this.projectiles();
     }
     diagnostics(){
-      return {...super.diagnostics(),version:'0.9.0-alpha',chapter:this.chapter,completed:this.won,
+      return {...super.diagnostics(),version:'0.9.1-beta',chapter:this.chapter,completed:this.won,
         clue_recovered:this.complete,progress:this.snapshot(),scene_visits:this.visits,
         event_counts:this.tallies,retries:this.tries,assistance:this.assists,story_seconds:+this.cardTime.toFixed(2),
         story_cards:this.cardHistory,session_scope:'current visit; progression persists locally'};
