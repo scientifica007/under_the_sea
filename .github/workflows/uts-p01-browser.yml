@@ -1,0 +1,32 @@
+name: UTS P01 browser QA
+on:
+  push:
+    branches: ['production/vertical-slice-01']
+    paths: ['slice/**', '.github/workflows/uts-p01-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify Node and browser
+        run: |
+          node --version
+          google-chrome --version
+      - name: Model routes
+        run: node slice/test.cjs
+      - name: Actual headless browser and screenshots
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node slice/browser-qa.cjs
+      - name: Preserve QA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uts-p01-browser-evidence
+          path: qa-evidence/
+          if-no-files-found: warn
+          retention-days: 14
