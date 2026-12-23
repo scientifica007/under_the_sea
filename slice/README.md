@@ -11,3 +11,6 @@ Visual review of successful Chromium run 51346775912: diner and cast improved, b
 
 ## 0.7.0 — interactive chase
 0.6.0 CI run 51348888031 passed 99 model assertions, 10 browser checks and nine actual scene renders; artifact 17670350214 reviewed. New chase obstacle: runaway parcel can be deflected with a bubble or jumped over, with immediate visual/audio feedback. Retry resets the obstacle; telemetry distinguishes methods. Reduced opacity of tall coral around the recorder and added subtle player contrast. New full route checks: [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}}]. Actual browser verification of this increment pending. No Pages deployment.
+
+## 0.7.1 — owner-reported cast regression
+Restored published cast renderer, retained Gemini pilot and existing mechanics. Two source scripts verified identical to latest published preview. Added 36 exact raster comparisons and cast lineup to real browser QA. See [ART-R01](ART-R01.md). New CI results pending.
