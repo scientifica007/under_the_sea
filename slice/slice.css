@@ -2,3 +2,5 @@
 #finished{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#123147e8;padding:16px;z-index:3}#finished strong{font-size:clamp(22px,4vw,42px);color:#ffe59a}#finished p{font-size:clamp(12px,2vw,18px)}#finished button{justify-self:center}
 
 #scene-name{position:absolute;top:10px;left:10px;background:#10263be0;border:1px solid #8dbcc7;color:#ffdf98;border-radius:5px;padding:5px 8px;font-size:clamp(9px,1.4vw,13px)}#objective{max-width:68%;border-color:#d1d7b4}#portrait{width:clamp(44px,8vw,76px);height:auto;float:right;margin-left:12px;background:#274b60;border:1px solid #a7cad1;border-radius:7px}#dialog{min-height:90px}#dialog:after{content:'';display:block;clear:both}
+
+#save-state{color:#94c6ae;font-size:11px}#view{isolation:isolate}#paused{z-index:4}#finished{z-index:5}
