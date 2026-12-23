@@ -26,8 +26,8 @@ jobs:
         if: success()
         run: |
           mkdir -p qa-evidence
-          zip -q -r qa-evidence/UTS-vertical-slice-0.8.2-local.zip art fonts slice game.js audio.js
-          zip -q -j qa-evidence/UTS-vertical-slice-0.8.2-local.zip slice/LOCAL-PLAY.txt
+          zip -q -r qa-evidence/UTS-vertical-slice-0.8.3-local.zip art fonts slice game.js audio.js
+          zip -q -j qa-evidence/UTS-vertical-slice-0.8.3-local.zip slice/LOCAL-PLAY.txt
       - name: Preserve QA evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
