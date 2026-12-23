@@ -11,3 +11,84 @@
 .practice-link{font:inherit;color:#fff4cd;background:#254c60;border:1px solid #8bd1c7;border-radius:7px;padding:7px 12px;display:inline-block;text-decoration:none;cursor:pointer}.practice-link:hover,.practice-link:focus-visible{outline:2px solid #ffd77c;background:#396c7f}.buttons{flex-wrap:wrap}#welcome{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:#102a40ed;padding:10px;text-align:center;overflow:auto}.welcome-card{max-width:690px;padding:15px}.welcome-card h2{color:#ffe59a;margin:6px;font-size:clamp(18px,3.4vw,32px)}.welcome-card p{font-size:clamp(12px,1.7vw,18px);line-height:1.7;margin:8px}.welcome-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.welcome-actions button{background:#36776b;border:2px solid #c4e2a7;font-weight:bold}.welcome-sub{color:#b5dce2}.practice-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#practice-status{min-height:46px}#practice-keys{display:flex;gap:8px;direction:ltr;justify-content:center;flex-wrap:wrap}#practice-keys button{min-width:56px;min-height:44px}#practice-result{padding:8px;color:#ffdfa1} @media(max-width:560px){.welcome-card{padding:0}.welcome-card p{font-size:11px;margin:4px}.welcome-card h2{font-size:16px}.welcome-actions button,.welcome-actions a{padding:4px 8px;font-size:12px}}
 
 #story{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#102539f5;overflow:auto;padding:7px}#story-card{width:min(74%,690px);display:grid;gap:5px;text-align:center;padding:8px 12px;background:#193c54;border:2px solid #f3d292;border-radius:12px;box-shadow:0 5px 16px #080f21}#story-label{color:#ffe2a0;font-size:clamp(10px,1.4vw,14px)}#story-picture{width:min(100%,560px);margin:auto;max-height:calc(100vw * .29);object-fit:contain}#story-title{font-size:clamp(17px,2.5vw,27px);color:#ffe59a;margin:1px}#story-text{font-size:clamp(12px,1.6vw,17px);line-height:1.7;margin:0}.story-actions{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;direction:rtl}.story-actions button{padding:5px 11px}.story-actions button:disabled{opacity:.45;cursor:default}#story-next{background:#36776b;border-color:#bfe3a8;font-weight:bold}#story-count{font-size:12px;direction:ltr}@media(max-width:560px){#story{padding:3px}#story-card{width:97%;padding:3px 5px;gap:2px}#story-picture{width:48%;max-height:19vw}#story-title{font-size:14px}#story-label,#story-count{font-size:9px}#story-text{font-size:10px;line-height:1.45}.story-actions{gap:3px}.story-actions button{padding:2px 6px;font-size:10px}}
+/* P02 • the book, the album, and a landscape control deck. */
+body{background:radial-gradient(ellipse at 48% 0,#204e68 0,#10253f 48%,#09152a 90%);min-height:100svh}
+header small{direction:ltr;display:block;text-align:right;font:700 11px system-ui;letter-spacing:1.8px;color:#77e9dc}
+button,.practice-link{box-shadow:0 3px #0d2338;transition:background .1s}
+button:active,.practice-link:active{transform:translateY(2px);box-shadow:none}
+#view{border-color:#69b4c0;border-bottom:5px solid #427588}
+#mission-panel{border-color:#507c90;background:#0c253d}
+#mission-direction{color:#80f1d8}
+#cover{margin:auto;width:min(448px,80%);max-height:min(23vh,22vw);object-fit:contain}
+#welcome{background:linear-gradient(#071639aa,#102940fa),repeating-linear-gradient(110deg,#0b305877 0 12px,#15375999 12px 30px)}
+.welcome-card{width:100%}
+.welcome-actions button,#story-next,#resume{background:#ffcd68;border-color:#ffefad;box-shadow:0 4px #b66b3b;color:#302443;font-weight:800}
+#start{padding:8px 26px}
+.welcome-card .welcome-sub{margin-top:16px;font-size:12px}
+#toast{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#0d1738eb;color:#fff1bd;padding:4px 11px;border:1px solid #66b7b2;border-radius:6px;font-size:clamp(11px,1.45vw,16px);max-width:92%;width:max-content;pointer-events:none}
+#dialog{z-index:2}
+#paused{place-items:center;background:#09152eee;overflow:auto;place-content:normal}
+.album{width:min(96%,560px);display:grid;gap:10px;margin:10px auto}
+.album strong,#souvenirs{color:#ffe295}
+.album>#resume{justify-self:center}
+#chapters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#chapters button{padding:6px;font-size:clamp(10px,1.55vw,15px)}
+#touch,#practice-keys{user-select:none;touch-action:none}
+#touch button[data-key=Space],#practice-keys button[data-key=Space]{margin-left:auto;background:#37756d;border:2px solid #8ce5be}
+#touch button[data-key=KeyF]{background:#3c5284}
+#touch button[data-key=KeyE]{background:#864e47;border-color:#f2bd78}
+@media(max-width:800px){
+ header{gap:6px}header small,.note{display:none}header .buttons{font-size:11px}
+ header button,header a.practice-link{padding:4px 7px}
+ #story-card{width:96%;padding:4px;gap:3px}#story-picture{width:46%}
+ #story-title{font-size:clamp(13px,2.3vw,18px)}#story-text{font-size:12px}
+ #story-label{font-size:10px}.story-actions button{font-size:11px;padding:3px 8px}
+ .welcome-card{padding:2px}.welcome-card p{margin:3px}.welcome-card h2{margin:2px}.welcome-card .welcome-sub{display:none}
+ #touch button,#practice-keys button{min-width:46px;padding:5px 10px;font-size:14px}
+ #touch,#practice-keys{gap:5px;margin-top:6px}
+}
+@media(max-width:560px){
+ #cover{width:53%}#welcome{padding:3px}#view:has(#story:not([hidden])),#view:has(#welcome:not([hidden])),#view:has(#paused:not([hidden])){min-height:345px}
+ #story-picture{width:80%;max-height:35vw}
+ .story-actions button{padding:5px 7px}#story-text{padding:2px;font-size:12px}
+ #story-title{font-size:16px}#story-card{gap:5px}
+ .welcome-card h2{font-size:19px}.welcome-card p{margin:10px 0}
+ .buttons{width:100%;justify-content:space-between;gap:4px}
+ footer{font-size:10px;gap:3px}#touch{margin-bottom:8px}
+ #mission-content{line-height:1.25}#mission-meter{width:50%}
+ #dialog{bottom:3px}#next{font-size:11px;padding:3px 11px}
+}
+@media(pointer:coarse){
+ footer>span:first-child,#hint{display:none}
+ #touch{display:flex}
+ #touch button,#practice-keys button{min-height:48px}
+ #touch button:nth-child(-n+2),#practice-keys button:nth-child(-n+2){font:bold 21px system-ui}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body{display:block}main{width:100%;padding:0 4px;position:relative}
+ header{position:absolute;top:2px;left:5px;max-width:20vw;z-index:9;padding:0}
+ header:not(.practice-head) h1,header small,#practice-status,header.practice-head h1,.note,footer span{display:none}
+ header .buttons{font-size:10px;gap:4px}header button,header a.practice-link{padding:3px 5px;font-size:10px}
+ .buttons .practice-link,.buttons #export,.buttons #reset{display:none}
+ main:has(#paused:not([hidden])) header{max-width:100%;top:auto;bottom:3px}
+ main:has(#paused:not([hidden])) .buttons>*{display:block}
+ #mission-panel{min-height:0;height:50px;gap:4px;margin:0;padding:1px 4px 1px 20vw;border:0;border-radius:0}
+ #mission-progress{display:none}#mission-help{font-size:11px;line-height:1.45}#objective{font-size:13px;line-height:1.4}
+ #view{height:calc(100vh - 107px);height:calc(100dvh - 107px);min-height:0!important;width:100%;border:0;border-radius:0;background:#0a192c}
+ #world{height:100%;object-fit:contain}
+ #touch,#practice-keys{margin:3px auto 0;gap:7px;width:99%}
+ #touch button,#practice-keys button{min-width:62px;height:49px;padding:0 8px}
+ #scene-name{font-size:10px;top:3px;left:3px;padding:2px 5px}
+ #toast{bottom:1%;font-size:10px;padding:0 5px}
+ #dialog{bottom:0;min-height:65px;padding:3px 9px;line-height:1.35;font-size:12px}
+ #dialog p{font-size:12px;margin:0}#portrait{width:45px}#next{padding:1px 8px;font-size:11px}
+ #story,#welcome,#paused{position:fixed;inset:0;z-index:20;background:#0d2139}
+ #story-card{width:min(93%,720px);display:grid;grid-template-columns:46% 1fr;gap:7px;padding:8px;align-items:center}
+ #story-picture{grid-column:1;grid-row:1 / 4;width:100%;max-height:none}#story-label,#story-title,#story-text{grid-column:2}
+ #story-text{font-size:13px}#story-title{font-size:18px}.story-actions{grid-column:1 / 3}.story-actions button{font-size:12px;padding:6px 10px}
+ #cover{width:48%;max-height:41vh}.welcome-card h2{font-size:19px}.welcome-card .welcome-sub{display:none}
+ #start,.welcome-actions a{font-size:13px;padding:4px 13px}#welcome{padding:2px}.album{gap:5px;margin:5px auto 46px}
+ #chapters button{padding:3px}.album strong,#souvenirs{font-size:12px}
+ footer{padding:0}#practice-result{margin:0;font-size:12px}
+ #view:has(#story:not([hidden])),#view:has(#welcome:not([hidden])),#view:has(#paused:not([hidden])){isolation:auto;overflow:visible}
+}
