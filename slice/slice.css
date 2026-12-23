@@ -92,3 +92,16 @@ button:active,.practice-link:active{transform:translateY(2px);box-shadow:none}
  footer{padding:0}#practice-result{margin:0;font-size:12px}
  #view:has(#story:not([hidden])),#view:has(#welcome:not([hidden])),#view:has(#paused:not([hidden])){isolation:auto;overflow:visible}
 }
+@media(orientation:landscape) and (max-height:550px){
+ main:has(#paused:not([hidden])) header{position:fixed;z-index:25;background:#10263bfa;width:100%;justify-content:center;left:0;bottom:0;padding:6px}
+ #mission-help{font-size:12px}
+}
+@media(min-width:900px) and (min-height:550px) and (max-height:860px){
+ main{width:min(97vw,1050px,calc((100vh - 188px)*1.7778))}
+ header,footer{padding:4px}h1{font-size:20px}.buttons{font-size:12px}
+ #mission-panel{min-height:0;padding:6px 10px;margin-bottom:5px}
+ #objective{font-size:16px}#mission-help{font-size:14px}
+ .note{display:none}#story-picture{max-height:29vh}
+ #story-card{padding:5px;gap:3px}#story-title{font-size:21px}#story-text{font-size:15px}
+ .welcome-card h2{font-size:24px}.welcome-card p{font-size:15px}
+}

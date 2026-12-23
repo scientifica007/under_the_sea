@@ -15,7 +15,7 @@ try{
   if(restored){
     saveState='استُعيد التقدم';
     if(!raw)g.record();
-  }else if(source)saveState='تعذّرت قراءة الحفظ';
+  }else if(source&&source!=='null')saveState='تعذّرت قراءة الحفظ';
 }catch{saveState='الحفظ المحلي غير متاح'}
 function welcome(){
   menuOpen=paused=true;keys.clear();$('paused').hidden=true;$('welcome').hidden=false;
@@ -134,11 +134,12 @@ function ui(){
   put('scene-name',Voyage.names[g.scene]);put('objective',m.title);
   const help=matchMedia('(pointer:coarse)').matches?m.help.replaceAll('Space','قفز').replaceAll('F','فقاعة').replaceAll('E','تفاعل'):m.help;
   put('mission-help',help);
-  put('mission-step',g.won?'★ اكتملت':'الفصل '+idx+' / 5');
+  put('mission-step',g.won?'★ اكتملت':'الفصل '+idx+' من 5');
   $('mission-meter').value=g.won?5:idx-.5;
   put('mission-direction',m.at===null?'':Math.abs(m.at-g.p.x)<38?'↓':m.at>g.p.x?'→':'←');
   put('save-state',saveState);
-  const hint=g.target?g.target[1]+' · E':g.notice;
+  const hint=g.target?g.target[1]+(matchMedia('(pointer:coarse)').matches?' · تفاعل':' · E'):g.notice;
+  if(menuOpen||cardMode||paused){put('hint','');$('toast').hidden=true;return}
   put('hint',hint);put('toast',g.noticeTTL>0?g.notice:hint);
   $('toast').hidden=menuOpen||paused||!!g.speech.length||!$('toast').textContent;
   $('dialog').hidden=!g.speech.length||!!cardMode;

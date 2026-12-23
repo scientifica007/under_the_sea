@@ -28,7 +28,9 @@ const Voyage=(()=>{
     if(a.scan&&!a.ticket||a.lesson&&!a.scan||a.sorted&&!a.lesson||a.unlock&&a.sorted!==3)return false;
     if((a.journal||s.scene==='station')&&!a.scan||s.scene==='returns'&&!a.unlock)return false;
     if(a.off&&!a.unlock||a.sent&&!a.off||a.rescue&&a.sent!==7||a.won&&!a.rescue)return false;
-    if(a.supper&&!a.won||a.picnic&&!a.supper)return false;
+    if(a.supper&&!a.won||a.picnic&&!a.supper||a.sent===7&&s.sticker)return false;
+    const opened=[true,s.missing,s.missing,s.complete,s.complete,a.scan,a.scan,a.unlock,a.unlock,a.won];
+    if(a.seen.some(id=>!opened[books.indexOf(id)]))return false;
     if(a.cargo>=0&&(s.scene==='station'?(!a.lesson||a.cargo>1||a.sorted&(1<<a.cargo)):
        s.scene!=='returns'||!a.off||a.sent&(1<<a.cargo)))return false;
     if(activeZone(s.scene)&&!pads[s.scene].includes(a.pad))return false;
@@ -45,9 +47,9 @@ const Voyage=(()=>{
       super.reset();
       this.a=initial();this.visits={home:1};this.tries={};this.assists={};
       this.tallies={};this.cardTime=0;this.cardHistory=[];this.flash=null;
-      this.vehicle='';this.travel=0;this.blink=0;this.relay=0;this.follow=85;
+      this.travel=0;this.blink=0;this.relay=0;this.follow=85;
       this.surge=0;this.busClock=0;this.aboard=false;this.lift=0;
-      this.startZone=0;this.noticeTTL=0;this.bagPulse=0;this.reason='';
+      this.startZone=0;this.noticeTTL=0;this.inbound=false;
     }
     get won(){return this.a.won}
     get chapter(){return this.won?'END':this.a.unlock?'A05':this.a.scan?'A04':this.complete?'A03':this.missing?'A02':'A01'}
@@ -68,7 +70,7 @@ const Voyage=(()=>{
     snapshot(){
       const s=super.snapshot(),a=this.a;
       const nearPad=this.nearestPad();
-      return {...s,v:5,alpha:{...a,pad:nearPad,seen:[...a.seen]},visits:{...this.visits},tries:{...this.tries},assists:{...this.assists},failures:{...this.failures}};
+      return {...s,v:5,inbound:this.inbound,alpha:{...a,pad:nearPad,seen:[...a.seen]},visits:{...this.visits},tries:{...this.tries},assists:{...this.assists},failures:{...this.failures}};
     }
     nearestPad(){
       const list=pads[this.scene];if(!list)return 112;
@@ -95,9 +97,10 @@ const Voyage=(()=>{
           for(const [id,n] of Object.entries(s[k]||{}))if(/^[a-z0-9_]{1,25}$/.test(id)&&numbered(n,100000))this[k][id]=n;
         }
         if(activeZone(s.scene))this.enter(s.scene,this.a.pad,false);
+        this.inbound=s.inbound===true;
         if(s.scene==='bottom'&&this.a.pad===824)this.p.y=92;
       }else{
-        this.a.seen=['opening'];
+        this.inbound=this.complete&&this.scene==='fields'&&s.check!==1950;this.a.seen=['opening'];
         if(this.missing)this.a.seen.push('lost');
         if(this.partner||this.complete)this.a.seen.push('meadow');
       }
@@ -109,10 +112,11 @@ const Voyage=(()=>{
         this.visits[scene]=(this.visits[scene]||0)+1;
         this.a.cargo=-1;this.travel=.6;
       }
+      if(scene==='fields'&&record)this.inbound=x<160&&this.complete;
       super.enter(scene,x,false);
       this.startZone=this.elapsed;this.aboard=false;this.lift=0;this.busClock=0;this.surge=0;
-      this.vehicle='';this.blink=0;this.notice='';this.flash=null;this.follow=x-44;
-      if(scene==='bottom')this.check=x<1220?112:1780;
+      this.blink=0;this.notice='';this.flash=null;this.follow=x-44;
+      if(scene==='bottom')this.check=x>1220?1780:x>1050?1162:112;
       if(scene==='returns'&&x>900)this.check=x>2200?x:x>1700?1900:948;
       if(record){if(this.visits[scene]>1)this.log('revisit');this.record();this.sound('door');}
     }
@@ -157,7 +161,7 @@ const Voyage=(()=>{
           break;
         case 'bottom':
           if(near(94))return offer('العودة إلى الحقول','surface',94);
-          if(near(320))return offer('اسأل شفيق','friend',320);
+          if(!a.ticket&&near(320)||a.scan&&near(1974,31))return offer('اسأل شفيق','friend',a.scan?1974:320);
           if(near(850,57,92))return offer(a.ticket?'افحص التذكرة':'خذ تذكرة الحافلة','ticket',850);
           if(near(990,49)&&!this.lift)return offer('اركب السمكة المضيئة','lift',990);
           if(near(1152))return offer('اقرأ جدول الحافلة','timetable',1152);
@@ -201,6 +205,13 @@ const Voyage=(()=>{
         if(this.scene==='diner')return !a.supper?t('هدية من مستر سلطع',448):t('إلى الحي',85);
         return a.supper?t('أوصل العشاء إلى بيتك',135):m('اختياري • مفاجأة لغاري','زر المطعم أو اركب الغواصة لتستكشف.',1180);
       }
+      if(this.scene==='fields'&&this.complete&&this.inbound&&x<1970){
+        if(this.riding)return m('أنت فوق الصدفة!','عند الرصيف اقفز يمينًا.',1925,'Space');
+        if(x>=1550&&x<1900)return m('عد إلى المصعد','انتظر الصدفة ثم اقفز عليها يمينًا.',this.ferryX,'Space');
+        if(x>=390&&x<575||x>=1200&&x<1370)return m('اقفز فوق الفجوة','اضغط سهم اليمين مع Space.',x<700?590:1390,'Space');
+        if(x>=605&&x<855&&!this.distracted)return m('أبعد القنديل','واجهه واضغط F.',this.jelly.x,'F');
+        return t('الطريق إلى المصعد',2320);
+      }
       if(this.scene==='fields'&&this.complete&&x>=1970)return t(this.won?'زيارة الأعماق':'اتبع الدليل إلى مصعد الأعماق',2320);
       if(this.scene==='street'&&this.complete)return m('العودة إلى الدليل','آخر الحي يقود إلى الحقول. المصعد بعد ساندي.',1390);
       if(this.scene==='home'&&this.complete)return t('عُد إلى طريق الحقول',443);
@@ -210,8 +221,14 @@ const Voyage=(()=>{
           if(x>925)return m('طريق السمكة','قف تحت الضوء واضغط E، ثم اقفز يسارًا.',990);
           return m('تذكرة فوق السطوح','اقفز على الدرج أو جرّب المصعد الحيّ إلى اليمين.',850,'Space',34);
         }
-        if(this.aboard)return m('أنت فوق الحافلة','عندما تتوقّف عند الرصيف، انزل مشيًا.',this.bus.stop==='right'?1780:1680,'→');
-        if(x<1720)return m('حافلة الأعماق',this.assists.bus?'أبطأتُ الحافلة. اصعد عند الضوء الأخضر.':'انتظر وصولها إلى الرصيف، ثم امشِ إلى وسطها.',this.bus.x,'→');
+        if(this.aboard){
+          const left=this.check===1780;
+          return m('أنت فوق الحافلة',left?'انتظر الرصيف الأيسر ثم انزل مشيًا.':'انتظر الرصيف الأيمن ثم انزل مشيًا.',left?1162:1780,left?'←':'→');
+        }
+        if(x<1720){
+          const ready=this.bus.stop==='left';
+          return m('حافلة الأعماق',ready?'الضوء أخضر! امشِ حتى منتصف السطح وتوقّف.':this.assists.bus?'الحافلة أبطأ الآن. انتظر الضوء الأخضر.':'انتظر الضوء الأخضر عند الرصيف.',ready?1260:1186,'→');
+        }
         if(!a.scan)return t('حلّل التذكرة مع كارين',1900);
         return t(this.won?'استكشف البريد':'اعبر باب السفينة',2070);
       }
@@ -223,7 +240,7 @@ const Voyage=(()=>{
           return m('طرد الموجة فوق الرفّ','اقفز على الدرج ثم أطلق فقاعة.',1140,'F',61);
         }
         const at=a.cargo?1360:790,match=a.wheel===a.cargo;
-        return m('ختم '+symbols[a.cargo],Math.abs(x-at)>58?'اذهب إلى الآلة المضيئة.':match?'تطابق الرمزان! أطلق فقاعة لإرسال الطرد.':'اضغط E لتدوير الختم حتى يتطابق الرمزان.',at,match?'F':'E');
+        return m('ختم '+symbols[a.cargo],Math.abs(x-at)>58?'اذهب إلى الآلة المضيئة.':match?'تطابق الرمزان! أطلق فقاعة لإرسال الطرد.':this.assists.dial?'اضغط E '+(((a.cargo-a.wheel+3)%3)===2?'مرّتين':'مرّة')+' ثم F.':'اضغط E لتدوير الختم حتى يتطابق الرمزان.',at,match?'F':'E');
       }
       if(this.scene==='returns'){
         if(!a.off){
@@ -257,18 +274,22 @@ const Voyage=(()=>{
         if(a.wheel!==a.cargo){this.miss('dial','الختمان مختلفان. دوّر العجلة مرة أخرى.');return;}
         this.flash={x:reader,t:this.t,kind:a.cargo};
         a.sorted|=1<<a.cargo;a.cargo=-1;this.reward('parcel_stamped');
-        if(a.sorted!==3)this.tell([['ساندي','تطابق الختم! بقي طرد الموجة فوق الرفّ.']]);
+        if(a.sorted!==3)this.tell([['ساندي',a.sorted===1?'تطابق الختم! بقي طرد الموجة فوق الرفّ.':'نجحت! بقي طرد النجمة قرب المكتب الأول.']]);
         else this.tell([['كارين','وصلني التيار. الخريطة تعمل من جديد!']]);
         return;
       }
       if(key!=='use')return super.action(key);
-      if(this.won&&id==='squid')return this.tell([['شفيق','عادت حقيبتي. أرجو أن تعود معها ساعة الهدوء.']]);
-      if(this.won&&id==='patrick')return this.tell([['بسيط','صخرتي تحنّ إلى السفر. وضعت لها حزام الأمان!']]);
+      if(id==='postcard'&&this.won){
+        this.postcard=true;this.reward('postcard');this.tell([['سبونج بوب','بطاقة من السفينة! سأضعها في ألبومنا يا غاري.']]);return;
+      }
+      if(this.won&&id==='after')return this.tell([['ساندي','أحسنت! سأحفظ في جهازي صوت غاري وهو يخرخر.']]);
+      if((this.won||a.sent&2)&&id==='squid')return this.tell([['شفيق','عادت حقيبتي. أرجو أن تعود معها ساعة الهدوء.']]);
+      if((this.won||a.sent&1)&&id==='patrick')return this.tell([['بسيط','صخرتي تحنّ إلى السفر. وضعت لها حزام الأمان!']]);
       switch(id){
         case 'dive':this.enter('bottom',112);break;
         case 'surface':this.enter('fields',2280);break;
         case 'friend':
-          this.tell([['شفيق',a.ticket?'حقيبتي سافرت مجانًا، وأنا أدفع ثمن تذكرة!':'رأيت طردًا يتجه إلى السفينة. التذكرة فوقنا. جرّب السطوح أو السمكة!']]);break;
+          this.tell([['شفيق',this.won?'أعدتَ حقيبتي، والآن أحتاج إجازة من الحافلات!':a.ticket?'حقيبتي سافرت مجانًا، وأنا أدفع ثمن تذكرة!':'رأيت طردًا يتجه إلى السفينة. التذكرة فوقنا. جرّب السطوح أو السمكة!']]);break;
         case 'ticket':
           if(a.ticket){this.notify('لديك تذكرة بالفعل');break;}
           a.ticket=true;this.reward('ticket');
@@ -278,7 +299,7 @@ const Voyage=(()=>{
         case 'timetable':
           this.tell([['شفيق',a.ticket?'تصعد عندما تصل. وتصل عندما تصعد. جدول دقيق جدًا!':'نحتاج التذكرة أولًا. السمكة على يسارك ترفعك إليها.']]);break;
         case 'scan':
-          if(!a.scan){a.scan=true;this.reward('scan');this.tell([['كارين','العنوان المشطوب يخصّ بلانكتون. حاول تغيير وجهة طرد واحد.'],['بلانكتون','والآن اختفى مختبري! لم أطلب توصيله!']]);}
+          if(!a.scan){a.scan=true;this.reward('scan');this.tell([['كارين','العنوان المشطوب لمختبر بلانكتون. مَن حوّل طرد المطعم؟'],['بلانكتون','ظننت أنّ فيه الوصفة السرية! والآن ضاعت معدّاتي أنا!']]);}
           else this.tell([['كارين',this.won?'كل طرد في مكانه. حتى الفاتورة.':'اتبع رمز الظرف على باب السفينة.']]);
           break;
         case 'board':if(a.scan)this.enter('station',95);else this.notify('اقرأ التذكرة عند الهوائي');break;
@@ -307,7 +328,7 @@ const Voyage=(()=>{
           const n=Number(id[4]);
           if(a.cargo<0){this.notify((a.sent>>n)&1?'وصل هذا الطرد!':'التقط طردًا عند البكرة أولًا');break;}
           if(n!==a.cargo){this.miss('tube','ليس هذا الأنبوب. ابحث عن '+symbols[a.cargo]);return;}
-          a.sent|=1<<n;a.cargo=-1;this.flash={t:this.t,kind:n,x:bays[n]};this.reward('route_'+n);
+          a.sent|=1<<n;if(a.sent===7)this.sticker=false;a.cargo=-1;this.flash={t:this.t,kind:n,x:bays[n]};this.reward('route_'+n);
           this.notify(['عادت صخرة بسيط!','وصلت حقيبة شفيق!','أُرسل صندوق بلانكتون!'][n]);
           if(a.sent===7){
             this.check=1900;this.sticker=false;this.record();
@@ -353,7 +374,8 @@ const Voyage=(()=>{
     projectiles(){
       const a=this.a;
       for(const b of this.bubbles){
-        const hits=(x,y,w=23,h=24)=>Math.abs(b.x-x)<w&&Math.abs(b.y-y)<h;
+        const hits=(x,y,w=23,h=24)=>Math.abs(b.y-y)<h&&
+          (Math.abs(b.x-x)<w||b.life>1.11&&Math.abs(this.p.x-x)<w);
         if(this.scene==='bottom'&&!a.lamp&&hits(988,195,17)){
           a.lamp=true;b.life=0;this.reward('lamp');this.notify('اكتشفت ضوء السمكة الصغير!');
         }
@@ -428,12 +450,14 @@ const Voyage=(()=>{
             this.lose('gate'+i);return;
           }
         }
+        const oldCheckpoint=this.check;
         if(!a.off){if(p.x>455&&p.x<659)this.check=545;else if(p.x<306)this.check=100;}
         if(a.rescue){
           if(p.x>2200&&p.x<2340)this.check=2250;
           if(p.x>2470)this.check=2560;
           if(p.x>1800&&p.x<2045)this.check=1900;
         }
+        if(oldCheckpoint!==this.check){this.log('checkpoint',{x:this.check});this.record();}
       }
       this.projectiles();
     }

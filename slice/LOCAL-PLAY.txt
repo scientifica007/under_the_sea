@@ -1,19 +1,25 @@
-UNDER THE SEA — Vertical Slice 01 / 0.8.3 candidate
+UNDER THE SEA • UTS-P02 0.9.0 Alpha
+يوم التوصيل المستحيل
 
-Offline local test; extract the archive first.
-Ubuntu / Linux:
-  cd to this extracted directory.
-  python3 -m http.server 8000 --bind 127.0.0.1
-  Open http://127.0.0.1:8000/slice/ in Firefox or Chrome.
-  Ctrl+C stops the local server.
+فكّ ضغط الحزمة أولًا، ثم افتح الطرفية داخل المجلد الذي يحوي art وfonts وslice.
+شغّل هذا الأمر من هناك على أوبونتو
 
-Arrow keys move; Space jumps; E interacts; F bubbles; Esc pauses.
-No music, accounts, external requests or installation of dependencies.
-Finish the opening story, then optionally return to the city and look for the postcard.
-Export diagnostics from the header after playing; share only if you wish.
-Judge visual beauty, fun, story, character identity and desire to return; note confusing or boring scenes.
-The whole five-chapter adventure is not implemented. This is the first vertical slice, not a release.
-Use the local server rather than double-clicking HTML to keep asset loading and saves predictable.
-Existing published game is unaffected. Private/local evaluation only.
+python3 -m http.server 8003 --bind 127.0.0.1
 
-Start the adventure or use the optional practice mode; training does not change story saves.
+اترك الطرفية مفتوحة وافتح هذا العنوان كما هو في المتصفح
+
+http://127.0.0.1:8003/slice/
+
+يوقف Ctrl+C الخادم. لا يحتاج اللعب إلى الإنترنت.
+استخدم الأسهم للحركة والمسافة للقفز وE للتفاعل وF للفقاعة وEsc للإيقاف والألبوم.
+يضم التدريب الحركات الأساسية. تعلّم الحافلة والختم أثناء المغامرة.
+
+الحفظ في المتصفح مرتبط بعنوان التشغيل والمنفذ وملف المستخدم.
+استخدم العنوان نفسه في الزيارات التالية. افتح نافذة مستقلة بملف مستخدم آخر للتجريب من الصفر دون تغيير تقدمك.
+إذا كنت قد لعبت إصدار 0.8.3 على العنوان نفسه، تُقرأ نسخة منه مرة واحدة ويبقى الحفظ القديم منفصلًا.
+يمكن بدء لعبة جديدة من زر البداية الجديدة. هذا يستبدل تقدم Alpha وحده.
+بعد العودة بالغواصة، زُر المطعم والبيت وابحث عن تذكارات الألبوم.
+إذا رغبت في تقييم النسخة، يصدّر الزر المخصص ملفًا محليًا اسمه uts-p02-diagnostics.json.
+لا يُرفع هذا الملف تلقائيًا. في الهاتف الأفقي افتح الإيقاف لإظهار الخيارات الإضافية.
+
+نسخة اختبار محلية. لا يتضمن المشروع تصريحًا بنشر شخصيات الطرف الثالث.

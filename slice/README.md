@@ -1,30 +1,46 @@
-# Vertical Slice 01 — 0.4.0
-Safe checkpoint resume (save schema v3 with v1/v2 migration), optional post-clue postcard, visible delivery disturbance, pause/focus corrections, local frame timing diagnostics, and browser QA page. Full normal-input route checks: [{"assertions":50,"seconds":98,"failures":{"chase":1,"fields":0}},{"assertions":49,"seconds":94,"failures":{"chase":0,"fields":0}}]. Mock drawing calls: 11. Browser and human visual acceptance remain unverified: this session's runtime has Chromium but cannot resolve github.com or retrieve the branch ZIP. No Pages deployment. Run from repo root: python3 -m http.server 8000; open http://localhost:8000/slice/ for play, http://localhost:8000/slice/qa.html?autorun for real Canvas QA and captured views. Test node slice/test.cjs. Frame timing is measured locally in actual play and exported on demand; not a performance result yet. QA page performs model routes and real rendering but not real keyboard/touch or acceptance.
+# يوم التوصيل المستحيل  ·  UTS-P02 0.9.0 Alpha
 
-Browser QA automation: `node slice/browser-qa.cjs` (Node 22+, installed Chrome/Chromium, optional CHROME_BIN). Runs real Canvas QA, saves scene PNGs, verifies real keyboard feed/exit, pause/resume, reload persistence and mobile layout in Chromium. No dependencies installed or Pages deployment. GitHub workflow is branch-scoped and read-only; a run is required before declaring results. This does not replace human visual judgment, full-route UI input or physical touch testing.
+انظر [التشغيل المحلي](LOCAL-PLAY.txt). لا يتطلب التشغيل أي تثبيت لحزم JavaScript. أخفِ المتصفح أو اضغط Esc لإيقاف اللعب. تبقى نتيجة المغامرة محفوظة بعد العودة ويظل العالم قابلًا للزيارة.
 
-## 0.5.0 — visual review and corrective pass
-Actual Chromium 159 run 51345769440 passed nine browser checks, eight real Canvas views and 99 model assertions; artifact 17667468550 inspected visually. The cabin is strong, diner was too empty, coral motifs repeated too regularly, NPC silhouettes weak and QA views sometimes overlapped player/NPC. Corrective pass: slice-specific Patrick, Squidward, Krabs and Sandy pixel rendering, distinct restaurant furniture and trims, spaced and varied coral clusters, Sandy field shelter, corrected Gary portrait, new QA positions. Archived assets remain unchanged. A new CI run is required to verify and inspect these modifications. No Pages deployment.
+## ما أضيف بعد 0.8.3
 
-## 0.6.0 — spatial identity
-Visual review of successful Chromium run 51346775912: diner and cast improved, but street, chase and fields shared the same horizon and rock floor. New independent SliceWorld renderer: urban layered skyline and paved street, violet rocky chase horizon, turquoise kelp and jellyfish fields, distinctive signs and lights, cached background layers. Collision geometry and story unchanged; old art preserved. Browser QA additionally exercises simultaneous real keyboard motion/jump/bubble (smoke only, not detailed motion correctness). New CI verification pending.
+| الفصل | ما يفعله اللاعب |
+|---|---|
+| A01 | يطعم غاري، ويوصل أول طرد ويلاحق الصخرة ثم يفحص الوعاء الفارغ. |
+| A02 | يستعين ببسيط ويشتّت القنديل، ويركب الصدفة ويعيد جهاز التسجيل إلى ساندي. يفتح رمز البريد الطريق إلى المصعد. |
+| A03 | يختار السطوح أو السمكة، ويأخذ تذكرة الحافلة ويعبر الفجوة ويحلل العنوان مع كارين. |
+| A04 | يلتقط الطردين ويضبط ختم كل آلة. تكشف خريطة تعمل ببطارية بلانكتون موضع غاري. |
+| A05 | يتفادى ذراعي الفرز ويوقفهما، ويرسل الطرود إلى الأنابيب المطابقة ويحرّر غاري. يعبر الذراعين الأخيرين ويركب الغواصة معه. |
+| بعد الخاتمة | صخرة وحقيبة مستعادتان، حوارات جديدة، عشاء اختياري، عودة عبر الغواصة والحافلة والمصعد. |
 
-## 0.7.0 — interactive chase
-0.6.0 CI run 51348888031 passed 99 model assertions, 10 browser checks and nine actual scene renders; artifact 17670350214 reviewed. New chase obstacle: runaway parcel can be deflected with a bubble or jumped over, with immediate visual/audio feedback. Retry resets the obstacle; telemetry distinguishes methods. Reduced opacity of tall coral around the recorder and added subtle player contrast. New full route checks: [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}}]. Actual browser verification of this increment pending. No Pages deployment.
+تؤدي كارين وبلانكتون دوريهما عن بُعد عبر جهازي اتصال. تستخدم الشخصيات الست الأخرى ملفات المشروع المعتمدة. أضيفت 17 لوحة إلى الست الأصلية. من قائمة الإيقاف يمكن فتح البطاقات التي مرّ بها اللاعب ومعاينة التذكارات. الأسرار الخمسة هي اللؤلؤة والبطاقة وضوء السمكة والختم القديم وعشاء غاري.
 
-## 0.7.1 — owner-reported cast regression
-Restored published cast renderer, retained Gemini pilot and existing mechanics. Two source scripts verified identical to latest published preview. Added 36 exact raster comparisons and cast lineup to real browser QA. See [ART-R01](ART-R01.md). New CI results pending.
+## البنية والحفظ
 
-## 0.8.0 — acceptance candidate instrumentation
-0.7.1 CI 51351119968 passed 102 model assertions, 10 browser checks, 36 exact cast comparisons and 9 real scene captures. No further character redesign. New read-only QA telemetry verifies combined keyboard movement/jump/bubble, actual briefing, capture, delivery, persistence and emulated multitouch. Added 120-second actual Canvas benchmark (5-second warmup) and local playable archive on successful CI. CI FPS does not represent owner hardware. All new tests and archive pending CI results. No public deployment.
+- يبقى محرك الحركة في `game.js` داخل هذا المجلد. توسّعه `voyage.js` عبر وراثة Run وتحافظ على خطوة 1/120 ثانية. أضافت `voyage-art.js` المناظر و`chapters.js` سرد الفصول.
+- تعني `complete` استرجاع الدليل فقط للتوافق مع P01. يتحقق الفوز عند `alpha.won` بعد العودة. يحمل حفظ الإصدار الخامس التقدم والمحاولات والمساعدة والأسرار وفهرس البطاقات. تعيد الاستعادة اللاعب إلى موضع آمن قريب. لا تحفظ موضعه في الهواء أو منتصف الحوار. الخروج من غرفة بطرد لم يُختم يعيده إلى مصدره.
+- يقرأ التطبيق مفتاح `uts.delivery.slice.v1` مرة واحدة إذا لم يجد `uts.delivery.alpha.v5` في النطاق نفسه. لا يكتب إلى حفظ P01. لا تنتقل البيانات تلقائيًا بين المنافذ أو المتصفحات.
+- يقيس التشخيص الجلسة الحالية، ويضم وقت اللعب والحوار والبطاقات المقروءة والمتخطاة وسجلًا متحركًا لآخر 400 حدث، ووقت آخر زيارة للتدريب في مفتاح منفصل. لا إرسال شبكي ولا موسيقى.
+- لا تنشر سير عمل هذا الفرع اللعبة. تبني حزمة فحص بعد النجاح فقط. لا تتضمن حزمة التشغيل صور الاختبارات.
 
-## 0.8.1 — HAT-001 guidance for young children
-Owner observed unclear dialogues and objectives despite successful completion and enjoyable return exploration. Added concise Arabic instructions, a persistent mission card with direction arrow and nine-step progress, in-world directional markers, region-sensitive next actions, explicit controls and shorter dialogues. Optional postcard remains optional and exploration remains unrestricted. No change to collision geometry or character assets. Model checks: [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}},57]. Browser verification pending; human comprehension not yet measured.
+## التحقق التقني
 
-Follow-up: avoid reversing guidance after stepping off the ferry or landing on the far bank. Added directional cases; [{"assertions":52,"seconds":97,"failures":{"chase":1,"fields":0}},{"assertions":50,"seconds":94,"failures":{"chase":0,"fields":0}},66].
+من جذر الحزمة أو المستودع
 
-## 0.8.2 — HAT-002
-Optional four-step interactive practice, opening welcome screen, ordered dialogue, explicit physical exit to the chase after speaking to Patrick, return at the street's road, and adaptive chase pace after repeated failures. Existing character art and movement geometry unchanged. Save schema v4 migrates v1–v3. Model tests: [{"assertions":54,"seconds":109,"failures":{"chase":1,"fields":0}},{"assertions":52,"seconds":106,"failures":{"chase":0,"fields":0}},69,4]. Browser QA pending. Future levels should fade detailed assistance after demonstrated mastery; not claimed implemented for nonexistent levels.
+```sh
+node slice/test.cjs
+node slice/alpha-test.cjs
+CHROME_BIN=/usr/bin/google-chrome node slice/browser-qa.cjs
+```
 
-## 0.8.3 — illustrated chapter bookends
-Owner proposed illustrated problem/story cards before stages and happy achievement/reward cards after stages. Added three illustrated opening panels (morning, Krabs' delivery problem, initial mission) and three ending panels (achievement, clue medal, next adventure teaser). Art uses approved game sprites, not a character redesign. Story freezes world input, supports previous/next/skip, and closing panels can be followed by continued exploration. Completion reward is first clue, not rescue of Gary; no false unlock of an unbuilt chapter. Future chapters reuse opening/ending structure. Actual browser QA now renders all six panels, exercises opening navigation and ending UI via a seeded valid completed save; no new full keyboard route claim. New CI pending.
+يحتاج الاختبار الأخير إلى Node 22 أو أحدث وChrome. يشغّل خادم اختبار محليًا مؤقتًا. يصل المساران الحتميان إلى الخاتمة بالتحكم العادي داخل المحاكاة مع مسار رجوع. تجرّب اختبارات الواجهة إدخال المفاتيح واللمس وتستعيد عينات لعب عند نقاط إضافية. يعيد اختبار مستقل أوامر المسار الأساسي بأحداث لوحة المفاتيح داخل صفحة اللعبة منذ بداية جديدة حتى العودة، بساعة إطارات مضبوطة ودون حقن تقدم. يُفحص ملف التشخيص الناتج. تستخدم اختبارات الأداء كاميرا متحركة في البيئات الثلاث، مع إحماء 3 ثوان وقياس 36 ثانية. النتائج تخص بيئة الاختبار.
+
+## HAT-004 • جولة بشرية واحدة
+
+1. ابدأ من المنزل. راقب هل يفهم اللاعب سبب اختفاء غاري وماذا يفعل عند ظهور أول تذكرة، دون إملاء الحل عليه.
+2. جرّب أحد طريقَي التذكرة وانتظر الحافلة. لاحظ أين يتوقف اللاعب أو يقفز قبل الموعد. هل يميز رصيف الوصول؟
+3. أخطئ في الختم ثم صححه. أعد تحميل الصفحة وأنت تحمل الطرد الثاني. لاحظ وضوح تطابق الشكلين واستمرار التقدم.
+4. راقب الذراعين بصمت، ثم وجّه الطرود وحرّر غاري واركب الغواصة. سجّل أي موضع شعرت فيه بتكرار أو انتظار طويل.
+5. عد إلى المطعم والمنزل، وافتح الألبوم. هل ترغب في العودة لاكتشاف الطريق الآخر؟ صدّر التشخيص مرة واحدة بعد الجولة إذا رغبت.
+
+تبقى المتعة ووضوح النص للأطفال والأداء على الجهاز الشخصي والهاتف الحقيقي بحاجة إلى مشاهدة بشرية. لا تستخدم أزمنة المسار الآلي كتقدير لمدة لعب طفل.

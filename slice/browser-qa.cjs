@@ -7,8 +7,8 @@ async function until(fn,label,ms=15000){const end=Date.now()+ms;while(Date.now()
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.woff':'font/woff'};
 const server=http.createServer((req,res)=>{try{let p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(p!==root&&!p.startsWith(root+path.sep))throw Error('bad path');if(fs.statSync(p).isDirectory())p=path.join(p,'index.html');res.setHeader('Content-Type',types[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res)}catch{res.writeHead(404);res.end('not found')}});
 let proc,socket,seq=0,pending=new Map(),errors=[],failed=[],checks=[];
-async function cmd(method,params={}){const id=++seq;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},15000);pending.set(id,{resolve:r=>{clearTimeout(timer);resolve(r)},reject:e=>{clearTimeout(timer);reject(e)}});socket.send(JSON.stringify({id,method,params}))})}
-async function ev(expression){const x=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(x.exceptionDetails)throw Error(x.exceptionDetails.text);return x.result.value}
+async function cmd(method,params={}){const id=++seq;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},method==='Runtime.evaluate'?60000:15000);pending.set(id,{resolve:r=>{clearTimeout(timer);resolve(r)},reject:e=>{clearTimeout(timer);reject(e)}});socket.send(JSON.stringify({id,method,params}))})}
+async function ev(expression){const x=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(x.exceptionDetails)throw Error(x.exceptionDetails.exception?.description||x.exceptionDetails.text);return x.result.value}
 async function assert(v,label){if(!v)throw Error(label);checks.push(label)}
 async function screen(name){const r=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'))}
 async function nav(url){await cmd('Page.navigate',{url});await until(()=>ev('document.readyState==="complete" && location.href==='+JSON.stringify(url)).catch(()=>false),'navigation')}
@@ -74,6 +74,13 @@ await ev('document.getElementById("story-skip").click()');await tap('Escape');
 await cmd('Page.reload');await until(()=>ev('window.UTS_QA?.read().won&&document.getElementById("scene-name").textContent==="قاع الهامور"'),'postgame reload');
 await assert(await ev('UTS_QA.read().won&&!UTS_QA.read().cardMode'),'postgame save does not re-trigger final book');
 await assert(await ev('JSON.parse(localStorage.getItem("uts.practice.time.v1")).completed>=1'),'training clock');
+await require('./input-route.cjs')({cmd,ev,nav,until,origin,assert,screen});
+await cmd('Page.setDownloadBehavior',{behavior:'allow',downloadPath:out});
+await ev('document.getElementById("export").click()');
+const exportPath=path.join(out,'uts-p02-diagnostics.json');
+await until(()=>fs.existsSync(exportPath),'diagnostics download');
+const diagnostics=JSON.parse(fs.readFileSync(exportPath,'utf8'));
+await assert(diagnostics.completed&&diagnostics.chapter==='END'&&diagnostics.story_cards.length===10&&diagnostics.version==='0.9.0-alpha'&&diagnostics.progress.alpha.sent===7,'JSON exported after full keyboard route');
 await nav(origin+'/slice/benchmark.html');await until(()=>ev('document.documentElement.dataset.result'),'36 second benchmark',165000);await assert(await ev('document.documentElement.dataset.result==="MEASURED"'),'36s benchmark completed');const performanceReport=JSON.parse(await ev('document.getElementById("status").textContent'));fs.writeFileSync(path.join(out,'performance.json'),JSON.stringify(performanceReport,null,2));console.log('BENCHMARK '+JSON.stringify(performanceReport));await assert(errors.length===0,'no uncaught browser exceptions');await assert(failed.length===0,'no failed network loads');
 fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'PASS',checks,qa:JSON.parse(qa),performance:performanceReport,errors,failed},null,2));console.log(JSON.stringify({status:'PASS',checks,canvas:JSON.parse(qa).real_canvas_frames,cast_raster_checks:JSON.parse(qa).cast_raster_checks,guidance_checks:JSON.parse(qa).guidance_checks,story_card_frames:JSON.parse(qa).story_card_frames})); 
 }catch(e){fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'FAIL',checks,error:String(e),errors,failed},null,2));console.error(e,checks,errors,failed);if(socket?.readyState===1)await screen('failure').catch(()=>{});process.exitCode=1}finally{socket?.close();proc?.kill();server.close();try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})()
