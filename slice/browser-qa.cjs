@@ -68,7 +68,9 @@ await assert(await ev('UTS_QA.read().rescued&&!UTS_QA.read().won'),'save and res
 await loadSample('submarine','returns');await tap('KeyE');await until(()=>ev('UTS_QA.read().cardMode==="homecoming"'),'homecoming');
 await screen('homecoming');await tap('KeyE');await tap('KeyE');await screen('epilogue');await tap('KeyE');await wait(790);
 await assert(await ev('UTS_QA.read().won&&UTS_QA.read().scene==="street"&&!UTS_QA.read().paused'),'return after real finale');
-await tap('Escape');await screen('album');await ev('document.querySelector("#chapters button:last-child").click()');await wait(100);
+await tap('Escape');await screen('album');await assert(await ev('document.querySelectorAll(".souvenir-tile").length===5&&document.querySelectorAll(".souvenir-tile details[open]").length===0'),'five optional souvenir cards and closed hints');
+const hint=await ev('document.querySelector(".souvenir-tile details summary")!==null');await assert(hint,'postgame optional hints available');await ev('document.querySelector(".souvenir-tile details summary").click()');await assert(await ev('document.querySelector(".souvenir-tile details[open]")!==null'),'optional hint expands on request');await screen('souvenir-hint');
+await ev('document.querySelector("#chapters button:last-child").click()');await wait(100);
 await assert(await ev('UTS_QA.read().cardMode==="homecoming"'),'album replay');
 await ev('document.getElementById("story-skip").click()');await tap('Escape');
 await cmd('Page.reload');await until(()=>ev('window.UTS_QA?.read().won&&document.getElementById("scene-name").textContent==="قاع الهامور"'),'postgame reload');
@@ -80,7 +82,7 @@ await ev('document.getElementById("export").click()');
 const exportPath=path.join(out,'uts-p03-diagnostics.json');
 await until(()=>fs.existsSync(exportPath),'diagnostics download');
 const diagnostics=JSON.parse(fs.readFileSync(exportPath,'utf8'));
-await assert(diagnostics.completed&&diagnostics.chapter==='END'&&diagnostics.story_cards.length===10&&diagnostics.version==='0.9.2-beta'&&diagnostics.progress.alpha.sent===7,'JSON exported after full keyboard route');
+await assert(diagnostics.completed&&diagnostics.chapter==='END'&&diagnostics.story_cards.length===10&&diagnostics.version==='0.9.3-beta'&&diagnostics.souvenirs.total===5&&diagnostics.progress.alpha.sent===7,'JSON exported after full keyboard route');
 await nav(origin+'/slice/benchmark.html');await until(()=>ev('document.documentElement.dataset.result'),'36 second benchmark',165000);await assert(await ev('document.documentElement.dataset.result==="MEASURED"'),'36s benchmark completed');const performanceReport=JSON.parse(await ev('document.getElementById("status").textContent'));fs.writeFileSync(path.join(out,'performance.json'),JSON.stringify(performanceReport,null,2));console.log('BENCHMARK '+JSON.stringify(performanceReport));await assert(errors.length===0,'no uncaught browser exceptions');await assert(failed.length===0,'no failed network loads');
 fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'PASS',checks,qa:JSON.parse(qa),performance:performanceReport,errors,failed},null,2));console.log(JSON.stringify({status:'PASS',checks,canvas:JSON.parse(qa).real_canvas_frames,cast_raster_checks:JSON.parse(qa).cast_raster_checks,guidance_checks:JSON.parse(qa).guidance_checks,story_card_frames:JSON.parse(qa).story_card_frames})); 
 }catch(e){fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'FAIL',checks,error:String(e),errors,failed},null,2));console.error(e,checks,errors,failed);if(socket?.readyState===1)await screen('failure').catch(()=>{});process.exitCode=1}finally{socket?.close();proc?.kill();server.close();try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})()

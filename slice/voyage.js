@@ -52,6 +52,12 @@ const Voyage=(()=>{
       this.startZone=0;this.noticeTTL=0;this.inbound=false;
     }
     get won(){return this.a.won}
+    // Derived from existing save flags; collecting all five never gates the finale.
+    get souvenirs(){
+      const rows=[['pearl','اللؤلؤة',this.secret,'في حقول القناديل، فوق حافة قريبة من الشعاب.'],['postcard','البطاقة البريدية',this.postcard,'فتّش الحي قرب المطعم.'],['lamp','ضوء السمكة',this.a.lamp,'اقترب من السمكة المضيئة في روك بوتوم وأطلق فقاعة نحو ضوئها.'],['journal','الختم القديم',this.a.journal,'في درج الرسائل داخل مكتب البريد الغارق.'],['picnic','عشاء غاري',this.a.picnic,this.a.supper?'قدّم الوجبة لغاري في المنزل.':'زر مستر سلطع ثم عد إلى المنزل.']];
+      return rows.map(([id,label,found,hint])=>({id,label,found:!!found,hint:this.won&&!found?hint:null}));
+    }
+    get souvenirCount(){return this.souvenirs.filter(s=>s.found).length}
     get chapter(){return this.won?'END':this.a.unlock?'A05':this.a.scan?'A04':this.complete?'A03':this.missing?'A02':'A01'}
     get comic(){
       const a=this.a;
@@ -200,7 +206,7 @@ const Voyage=(()=>{
       const m=(title,help,at=null,key='E',y=111)=>({step,title,help,at,key,y});
       const t=(title,at)=>m(title,'اقترب واضغط E.',at);
       if(this.won&&['street','diner','home'].includes(this.scene)){
-        if(a.picnic)return m('اكتملت المغامرة!','استكشف المرافئ وابحث عن أسرارها.');
+        if(a.picnic)return m('وقت الاستكشاف!',this.scene==='street'?'المطعم والمنزل والحقول والغواصة مفتوحة. اختر وجهتك.':'عد إلى الحي متى شئت. تذكاراتك في الألبوم.');
         if(this.scene==='home')return a.supper?t('قدّم العشاء لغاري',347):t('إلى الحي',443);
         if(this.scene==='diner')return !a.supper?t('هدية من مستر سلطع',448):t('إلى الحي',85);
         return a.supper?t('أوصل العشاء إلى بيتك',135):m('اختياري • مفاجأة لغاري','زر المطعم أو اركب الغواصة لتستكشف.',1180);
@@ -212,7 +218,7 @@ const Voyage=(()=>{
         if(x>=605&&x<855&&!this.distracted)return m('أبعد القنديل','واجهه واضغط F.',this.jelly.x,'F');
         return t('الطريق إلى المصعد',2320);
       }
-      if(this.scene==='fields'&&this.complete&&x>=1970)return t(this.won?'زيارة الأعماق':'اتبع الدليل إلى مصعد الأعماق',2320);
+      if(this.scene==='fields'&&this.complete&&x>=1970)return this.won?m('استكشاف الحقول','الحي يسارًا، ومصعد الأعماق يمينًا بعد ساندي.'):t('اتبع الدليل إلى مصعد الأعماق',2320);
       if(this.scene==='street'&&this.complete)return m('العودة إلى الدليل','آخر الحي يقود إلى الحقول. المصعد بعد ساندي.',1390);
       if(this.scene==='home'&&this.complete)return t('عُد إلى طريق الحقول',443);
       if(this.scene==='bottom'){
@@ -225,6 +231,8 @@ const Voyage=(()=>{
           const left=this.check===1780;
           return m('أنت فوق الحافلة',left?'انتظر الرصيف الأيسر ثم انزل مشيًا.':'انتظر الرصيف الأيمن ثم انزل مشيًا.',left?1162:1780,left?'←':'→');
         }
+        if(this.won&&x>=1720)return m('رصيف الأعماق','الحافلة يسارًا تعيدك إلى المصعد، والسفينة على اليمين.');
+        if(this.won&&x<1080)return m('استكشاف الأعماق','المصعد يسارًا إلى الحقول، والحافلة يمينًا إلى السفينة.');
         if(x<1720){
           const ready=this.bus.stop==='left';
           return m('حافلة الأعماق',ready?'الضوء أخضر! امشِ حتى منتصف السطح وتوقّف.':this.assists.bus?'الحافلة أبطأ الآن. انتظر الضوء الأخضر.':'انتظر الضوء الأخضر عند الرصيف.',ready?1260:1186,'→');
@@ -233,6 +241,7 @@ const Voyage=(()=>{
         return t(this.won?'استكشف البريد':'اعبر باب السفينة',2070);
       }
       if(this.scene==='station'){
+        if(this.won)return m('مكتب البريد','باب الأعماق يسارًا، وقاعة الفرز يمينًا. ابحث عن التذكارات.');
         if(!a.lesson)return t('تعرّف على آلة الأختام',252);
         if(a.sorted===3)return a.unlock?t('إلى قاعة المرتجعات',1740):t('اقرأ الخريطة مع بلانكتون',1555);
         if(a.cargo<0){
@@ -254,7 +263,7 @@ const Voyage=(()=>{
           return m('أوصل طرد '+symbols[a.cargo],'اختر الأنبوب المطابق واضغط E.',bays[a.cargo]);
         }
         if(!a.rescue)return m('حرّر غاري','من اليسار أطلق فقاعة نحو غاري.',1900,'F');
-        if(this.won)return m('مرفأ الغواصة','ارجع إلى الحي أو زُر الأصدقاء في السفينة.',2600);
+        if(this.won)return m('قاعة الفرز','مكتب البريد يسارًا، والغواصة إلى الحي يمينًا.');
         if(x<2450){
           const i=x<2180?2:3,d=this.piston(i);
           return m('رافق غاري إلى الغواصة',d.up&&!d.warn?'اعبرا معًا تحت الضوء الأخضر!':'انتظر الضوء الأخضر. غاري معك.',d.x+38,'→');
@@ -343,7 +352,8 @@ const Voyage=(()=>{
           this.enter('street',1290);break;
         case 'returnRide':this.enter('returns',2560);break;
         case 'supper':
-          a.supper=true;this.reward('supper');this.tell([['مستر سلطع',a.picnic?'طلب جديد؟ هذه المرة أوصله سيرًا.':'وجبة لغاري على حسابي! لا تخبر المحاسب.']]);break;
+          if(!a.supper){a.supper=true;this.reward('supper');this.tell([['مستر سلطع','وجبة لغاري على حسابي! لا تخبر المحاسب.']]);}
+          else this.tell([['مستر سلطع',a.picnic?'طلب جديد؟ هذه المرة أوصله سيرًا.':'لا تنس عشاء غاري. سيبرد في الطريق!']]);break;
         case 'picnic':
           if(a.supper&&!a.picnic){a.picnic=true;this.reward('picnic');this.tell([['سبونج بوب','طرد واحد، عنوان واحد، وغاري واحد!'],['غاري','مياو!']]);}
           else this.tell([['غاري','خررر… مياو!']]);break;
@@ -463,10 +473,10 @@ const Voyage=(()=>{
       this.projectiles();
     }
     diagnostics(){
-      return {...super.diagnostics(),version:'0.9.2-beta',chapter:this.chapter,completed:this.won,
+      return {...super.diagnostics(),version:'0.9.3-beta',chapter:this.chapter,completed:this.won,
         clue_recovered:this.complete,progress:this.snapshot(),scene_visits:this.visits,
         event_counts:this.tallies,retries:this.tries,assistance:this.assists,story_seconds:+this.cardTime.toFixed(2),
-        story_cards:this.cardHistory,session_scope:'current visit; progression persists locally'};
+        story_cards:this.cardHistory,souvenirs:{found:this.souvenirCount,total:5,items:this.souvenirs.map(({id,found})=>({id,found}))},session_scope:'current visit; progression persists locally'};
     }
   }
   Delivery.Run=Adventure;

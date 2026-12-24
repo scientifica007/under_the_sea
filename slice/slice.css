@@ -105,3 +105,17 @@ button:active,.practice-link:active{transform:translateY(2px);box-shadow:none}
  #story-card{padding:5px;gap:3px}#story-title{font-size:21px}#story-text{font-size:15px}
  .welcome-card h2{font-size:24px}.welcome-card p{font-size:15px}
 }
+
+/* P03.04 — optional collection journal; natural-height cards scroll in the pause overlay. */
+#souvenirs{display:grid;gap:5px}
+.souvenir-info{margin:0;color:#a9d7d5;font-size:12px;line-height:1.55}
+.souvenir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px}
+.souvenir-tile{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:6px 4px;background:#142a43;border:1px solid #40657a;border-radius:7px;color:#b5cdd2}
+.souvenir-tile.found{border-color:#e8bf6a;background:#3d3543;color:#fff2ba}
+.souvenir-stamp{display:grid;place-items:center;width:32px;height:32px;border:2px solid #668c9c;border-radius:7px;font:700 23px system-ui}
+.found .souvenir-stamp{border-color:#ffdc91;background:#79533c;color:#fff1ad}
+.souvenir-tile b,.souvenir-tile small{font-size:11px}
+.souvenir-tile details{width:100%;font-size:11px;color:#b5f0e3;text-align:start}
+.souvenir-tile summary{cursor:pointer;text-align:center;padding:3px;color:#f7d88e}
+.souvenir-tile details p{margin:3px 0;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:560px){.souvenir-grid{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}.souvenir-tile{padding:4px 3px}}

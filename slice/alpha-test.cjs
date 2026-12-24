@@ -33,3 +33,19 @@ assert.equal(h.restore({...g.snapshot(),alpha:{...g.snapshot().alpha,seen:['home
 g.reset();assert.equal(g.scene,'home');assert.equal(g.won,false);assert.equal(g.complete,false);
 assert.equal(g.a.sent,0);assert.equal(g.a.sorted,0);assert.equal(g.a.ticket,false);assert.equal(g.a.seen.length,0);
 console.log('Return guidance, resume, ending gates and clean reset OK');
+
+
+// Verify exploration rewards without adding save fields or gating the main adventure.
+const newRun=new Delivery.Run();assert.equal(newRun.souvenirCount,0);assert.ok(newRun.souvenirs.every(s=>s.hint===null));
+const walk=run(Delivery,true,true);alphaRoute(walk,true);
+assert.ok(walk.won&&walk.a.picnic&&walk.a.lamp&&walk.a.journal&&walk.secret);
+assert.equal(walk.souvenirCount,4);assert.ok(walk.souvenirs.find(s=>s.id==='postcard').hint);
+walk.enter('street',1010,false);walk.action('use');while(walk.speech.length)walk.action('use');
+assert.equal(walk.souvenirCount,5);assert.ok(walk.souvenirs.every(s=>s.found&&s.hint===null));
+assert.equal(walk.diagnostics().souvenirs.found,5);
+const completeAlbum=new Delivery.Run();assert.ok(completeAlbum.restore(walk.snapshot()));assert.equal(completeAlbum.souvenirCount,5);
+walk.enter('diner',448,false);const rewards=walk.tallies.supper;walk.action('use');while(walk.speech.length)walk.action('use');
+assert.equal(walk.tallies.supper,rewards);
+walk.enter('station',950,false);assert.equal(walk.mission.at,null);walk.enter('returns',1900,false);assert.equal(walk.mission.at,null);
+walk.enter('bottom',1900,false);assert.equal(walk.mission.at,null);walk.enter('fields',2170,false);assert.equal(walk.mission.at,null);
+console.log('Optional souvenir journal, completion, no spoilers, no duplicate reward, free exploration OK');

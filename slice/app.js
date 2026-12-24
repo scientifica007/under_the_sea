@@ -68,8 +68,19 @@ function album(){
     b.textContent=String(Math.floor(i/2)+1)+' · '+StoryCards[id][0].title;
     b.onclick=()=>openStory(id,true);$('chapters').append(b);
   }
-  const gifts=[[g.secret,'اللؤلؤة'],[g.postcard,'البطاقة'],[g.a.lamp,'ضوء السمكة'],[g.a.journal,'الختم القديم'],[g.a.picnic,'عشاء غاري']];
-  $('souvenirs').textContent=gifts.map(([v,t])=>v?'★ '+t:'◇').join('   ');
+  const panel=$('souvenirs');panel.replaceChildren();
+  const title=document.createElement('strong');title.textContent='تذكارات المغامرة · '+g.souvenirCount+' / 5';panel.append(title);
+  const info=document.createElement('p');info.className='souvenir-info';info.textContent=g.souvenirCount===5?'اكتمل ألبوم التذكارات! مغامرة تستحق الذكرى.':g.won?'ابحث عنها في المناطق المفتوحة، أو اكتفِ بما اكتشفت.':'تذكارات اختيارية؛ لست مضطرًا لجمعها لإنقاذ غاري.';panel.append(info);
+  const grid=document.createElement('div');grid.className='souvenir-grid';
+  for(const item of g.souvenirs){
+    const tile=document.createElement('article');tile.className='souvenir-tile'+(item.found?' found':'');tile.dataset.id=item.id;tile.dataset.found=String(item.found);
+    const icon=document.createElement('span');icon.className='souvenir-stamp';icon.textContent=item.found?({pearl:'●',postcard:'✉',lamp:'✦',journal:'▣',picnic:'♥'})[item.id]:'◇';icon.setAttribute('aria-hidden','true');tile.append(icon);
+    const name=document.createElement('b');name.textContent=item.label;tile.append(name);
+    const status=document.createElement('small');status.textContent=item.found?'مكتشف':'لم يُكتشف بعد';tile.append(status);
+    if(item.hint){const d=document.createElement('details');const summary=document.createElement('summary');summary.textContent='تلميح';const hint=document.createElement('p');hint.textContent=item.hint;d.append(summary,hint);tile.append(d);}
+    grid.append(tile);
+  }
+  panel.append(grid);
 }
 function pause(v){
   if(menuOpen||cardMode)return;
