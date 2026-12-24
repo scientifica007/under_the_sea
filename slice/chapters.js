@@ -1,7 +1,7 @@
 // Ten short illustrated bookends. A page can only open once its story gate is true.
 (()=>{
-const {rect,box,ell,dot,poly,line,path,place,grad,halo,glint,bubble,rng}=Pixel;
-const {icon,packageAt,snailMail,van,lanternFish,skyCity,radio,sub,outlet,arm,interior,desk,arch}=VoyageArt;
+const {rect,box,ell,dot,poly,line,path,place,grad,halo,glint,bubble,rng,alpha}=Pixel;
+const {icon,packageAt,snailMail,van,lanternFish,skyCity,radio,remotePortrait,sub,outlet,arm,interior,desk,arch}=VoyageArt;
 const ink='#141933',gold='#ffcc6a',cream='#fff4b9',mint='#74ffd6',rose='#ff718a';
 const original=StoryCards.draw;
 const cast=(id,x,y,s=2,face=1,state='idle')=>{
@@ -22,6 +22,35 @@ function meadow(){
   rect(0,125,320,19,'#294264');rect(0,125,320,4,'#ffa77f');
 }
 function hull(emergency=false){place(0,-86,()=>interior(320,0,2,emergency));}
+// Narrative-specific environments: the same warm home and restaurant motifs as the playable world.
+function room(kind){
+  const home=kind==='home',wood=home?'#906959':'#a25a3b',trim=home?'#d4ad81':'#f0b66c';
+  rect(0,0,320,144,grad(0,144,home?['#385a77','#6c9ba2','#385367']:['#604049','#bd7650','#60404c']));
+  for(let x=8;x<320;x+=25){rect(x,0,2,111,'#24384d55');rect(x+2,0,1,111,'#f3dca533');}
+  halo(home?225:160,20,110,home?'#b5e9e04f':'#ffce7c70');
+  Buildings.windowAt(home?235:76,38,24,true);
+  if(home){
+    box(18,30,58,80,7,ink);box(21,33,52,74,6,wood);rect(26,39,42,62,'#b78a65');
+    line(35,40,35,98,'#805448',2);dot(62,71,3,cream);
+    box(125,82,62,29,4,ink);box(128,84,56,25,3,'#c08767');rect(131,87,50,4,trim);
+  }else{
+    for(const x of [128,192,256]){line(x,0,x,18,ink,2);box(x-13,17,26,10,4,ink);rect(x-10,19,20,5,cream);halo(x,30,35,'#ffe19c44');}
+    Buildings.boards(193,53,110,35,12);box(202,57,34,15,3,ink);rect(205,60,28,9,'#62b7af');
+  }
+  rect(0,110,320,34,wood);rect(0,110,320,3,trim);
+  for(let x=-25;x<320;x+=27)line(x,113,x+20,144,'#4c4258',1);
+  for(let y=124;y<144;y+=11)rect(0,y,320,1,'#49394a77');
+}
+function reunionStreet(){
+  rect(0,0,320,144,grad(0,144,['#58c4c6','#39899c','#285376']));
+  halo(166,-5,125,'#d7ffe17a');
+  for(let j=0;j<7;j++)Ocean.branch(10+j*53,113,22+j%3*9,j%5,61+j,'#438b90');
+  place(39,113,()=>Buildings.building('home',0,0),.48);
+  place(280,113,()=>Buildings.building('tower',0,0),.48);
+  rect(0,113,320,31,'#3e657e');rect(0,113,320,4,'#e8ce96');
+  for(let j=0;j<9;j++)rect(5+36*j,122,24,2,'#91a5a0');
+}
+function frameFocus(x,y,r,c){halo(x,y,r,c);for(let i=0;i<8;i++){const q=i*Math.PI/4;glint(x+Math.cos(q)*r*.77,y+Math.sin(q)*r*.77,2+i%2,cream);}}
 function floor(){
   rect(0,126,320,18,ink);rect(0,126,320,4,gold);
   for(let i=0;i<320;i+=16)rect(i,131,10,3,'#7b4264');
@@ -47,8 +76,13 @@ const art={
     glint(113,22,5,cream);glint(226,80,4,cream);
   },
   bowl(){
-    hull();cast('pilot',90,132,2.55);ell(199,121,42,9,ink);ell(199,116,38,9,'#fc795e');ell(199,113,34,6,'#7b3f51');
-    for(let i=0;i<6;i++)bubble(202+i*16,93-i*14,3+i*2);glint(211,96,3,cream);
+    room('home');cast('pilot',94,128,2.45,1,'idle');
+    halo(200,103,53,'#ffdb8744');ell(203,123,42,7,'#17273e77');
+    ell(203,118,36,12,ink);ell(203,115,33,10,'#e66d61');ell(203,111,29,6,'#7b3f51');
+    path([180,118,187,123,219,123,226,118],'#ffab83',2);
+    for(let i=0;i<6;i++){const x=220+i*16,y=98-i*13;bubble(x,y,3+i%3);if(i%2===0)glint(x-5,y-4,2,cream);}
+    // Empty bowl and a rising trail toward the door are the only clues; no Gary in this scene.
+    dot(138,47,10,ink);dot(138,47,8,'#fff1b9');path([135,43,138,40,142,43,142,46,138,49,138,51],ink,2);dot(138,54,1,ink);
   },
   friends(){
     meadow();cast('pilot',51,129,2.12,1,'walk');cast('anchor',158,128,2.17,-1,'wave');
@@ -67,8 +101,9 @@ const art={
     lanternFish(230,97,3,1.75);snailMail(162,49,1.58,true);glint(184,26,4,cream);
   },
   suspect(){
-    deep();floor();radio(69,128,1,0,1.65);radio(247,128,2,1,1.65);
-    halo(160,55,61,'#ffab7a80');snailMail(160,55,1.95,true);glint(194,30,4,cream);
+    deep();floor();radio(69,128,1,0,1.65,'karen');radio(247,128,2,1,1.65,'plankton');
+    frameFocus(160,55,57,'#ffab7a60');snailMail(160,55,1.95,true);glint(194,30,4,cream);
+    path([102,80,122,67,130,67],mint,2);path([218,80,198,67,190,67],gold,2);
   },
   ship(){
     deep();place(223,130,()=>Buildings.building('hull',0,0),.65);
@@ -83,13 +118,20 @@ const art={
     glint(105,44,4,cream);path([122,71,153,71,145,62,153,71,145,80],cream,4);
   },
   power(){
-    hull();radio(66,131,1,1,1.63);radio(249,131,2,0,1.72);
-    poly([157,14,127,76,152,76,139,121,190,56,164,56,179,14],ink);
-    poly([161,19,135,71,157,71,149,102,182,61,157,61,173,19],gold);sparkle(47,14);
+    hull();radio(66,131,1,1,1.63,'plankton');radio(249,131,2,0,1.72,'karen');
+    halo(160,70,68,'#ffe39c55');
+    box(126,34,68,76,7,ink);box(129,37,62,70,5,'#566883');rect(134,43,52,56,'#263a56');
+    box(145,26,30,10,3,ink);rect(149,28,22,6,gold);
+    for(let i=0;i<4;i++)rect(137,89-i*11,46,8,i%2?mint:'#54c9b1');
+    poly([163,45,147,70,160,70,154,91,177,65,165,65,172,45],cream);
+    path([126,89,108,89,98,100],gold,3);path([194,89,213,89,222,100],mint,3);sparkle(47,10);
   },
   signal(){
-    hull(true);cast('pilot',66,133,2.4);halo(216,67,88,'#85ffdf88');
-    cast('pet',216,83,2.14,-1);bubble(216,67,49);glint(251,33,5,cream);
+    hull(true);cast('pilot',66,133,2.35);
+    box(130,12,176,111,8,ink);box(133,15,170,105,6,'#536c82');box(139,21,158,93,4,'#152d4f');
+    halo(218,62,52,'#85ffdf66');cast('pet',218,77,1.72,-1);bubble(218,62,36);
+    for(let i=0;i<3;i++){box(181+29*i,94,18,13,2,ink);box(185+29*i,91,10,9,2,rose);dot(190+29*i,101,2,cream);}
+    for(let i=0;i<3;i++)rect(143,30+i*7,4,2,mint);glint(248,35,4,cream);
   },
   belts(){
     hull(true);floor();arm(142,124,rose,false,false,1);arm(255,66,mint,true,false,1);
@@ -103,13 +145,22 @@ const art={
     deep();sub(212,124,3,1.75);cast('pilot',47,132,1.96,1,'wave');cast('pet',109,130,1.62,-1);sparkle(38,12);
   },
   returned(){
-    meadow();cast('anchor',70,131,2,1,'wave');cast('sound',244,131,2,-1,'wave');
-    Ocean.rock(142,119,30,0);box(167,94,42,30,5,ink);rect(170,97,36,23,'#b56747');rect(180,89,16,6,ink);
-    glint(151,95,4,cream);sparkle(45,19);
+    reunionStreet();cast('anchor',70,130,2,1,'wave');cast('sound',253,130,2,-1,'wave');
+    Ocean.rock(144,119,29,0);
+    path([132,95,136,105,141,119,150,121,155,104,157,95],ink,5);
+    path([132,95,136,105,141,119,150,121,155,104,157,95],gold,2);
+    box(140,104,10,8,1,ink);rect(142,106,6,4,cream);
+    box(177,94,41,30,5,ink);rect(180,97,35,23,'#b56747');rect(190,89,15,6,ink);
+    glint(151,92,4,cream);sparkle(45,11);
   },
   feast(){
-    hull();cast('chef',50,133,1.91,1,'wave');cast('pilot',157,133,2.48,1,'wave');cast('pet',251,134,2.33,-1);
-    sparkle(77);snailMail(239,43,1.22);glint(257,32,4,cream);
+    room('diner');cast('chef',65,131,2.05,1,'wave');cast('pilot',172,131,2.35,-1,'wave');cast('pet',273,131,1.78,-1);
+    // A covered gift is offered, not yet eaten: dinner is still an optional quest.
+    ell(116,86,27,5,ink);ell(116,83,24,4,cream);
+    poly([95,81,99,68,106,61,126,61,133,68,137,81],ink);
+    poly([98,79,102,69,108,64,124,64,130,69,134,79],gold);
+    rect(112,57,8,5,ink);rect(114,57,4,3,cream);
+    glint(130,64,4,cream);sparkle(77,12);
   }
 };
 Object.assign(StoryCards,{
@@ -124,12 +175,12 @@ Object.assign(StoryCards,{
   mail:[page('office','مكتب تحت الأمواج','الخريطة مطفأة. تساعدك ساندي في تشغيل آلتي الختم.'),
     page('seals','لكل طرد توأم','التقط الطرد بفقاعة ودوّر الختم. حين يتشابه الرمزان أرسل فقاعة أخرى.')],
   found:[page('power','بطارية من منافس!','شغّلتَ آلتي الختم. وبطارية بلانكتون أعادت النور إلى الخريطة.'),
-    page('signal','إشارة من القاعة الأخيرة','تبع غاري طردًا هاربًا فحبسته فقاعة! وجدته كارين خلف ثلاثة أقفال.')],
+    page('signal','إشارة من القاعة الأخيرة','وجدت كارين غاري على شاشة المراقبة! تحبسه فقاعة خلف ثلاثة أقفال.')],
   zero:[page('belts','الطرد صفر','ملصق على ظهرك! الآلة تظنّك طردًا. اعبر عند الإشارة الخضراء وأوقف السير.'),
     page('codes','ثلاثة أختام','طابق الطرود والأنابيب. عندما تضيء الأقفال الثلاثة حرّر غاري بفقاعة.')],
   homecoming:[page('sailing','عدنا معًا!','أصلحتَ البريد وأنقذت غاري، وعادت بكما الغواصة إلى الحي.'),
     page('returned','كل شيء في مكانه','عادت حقيبة شفيق. وبسيط يربط صخرته كي لا تسافر في إجازة أخرى!'),
-    page('feast','اكتملت المغامرة!','أعدّ مستر سلطع مفاجأة لغاري. زُر المطعم أو عُد لاستكشاف أسرار الأعماق.')],
+    page('feast','اكتملت المغامرة!','ينتظر غاري مفاجأة من مستر سلطع! زُر المطعم، أو عُد لاستكشاف أسرار الأعماق.')],
   draw(ctx,id){
     if(!Object.hasOwn(art,id))return original(ctx,id);
     Pixel.set(ctx);art[id]();

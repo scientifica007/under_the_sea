@@ -1,7 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id),c=$('world'),ctx=c.getContext('2d');
 const keys=new Set(),storage='uts.delivery.alpha.v5',legacy='uts.delivery.slice.v1';
-const labels=['يوم غير عادي','حقول القناديل','روك بوتوم','البريد الغارق','إنقاذ غاري'];
+const storyLabels={opening:'الفصل الأول · بداية اليوم',lost:'الفصل الأول · ما الذي حدث؟',meadow:'الفصل الثاني · حقول القناديل',ending:'الفصل الثاني · أول دليل',deep:'الفصل الثالث · روك بوتوم',wire:'الفصل الثالث · سر العنوان',mail:'الفصل الرابع · البريد الغارق',found:'الفصل الرابع · العثور على غاري',zero:'الفصل الخامس · مهمة الإنقاذ',homecoming:'الخاتمة · عدنا معًا'};
 let portraitKey='',paused=false,menuOpen=false,acc=0,last=performance.now(),frameTimes=[],maxFrame=0,saveState='';
 let cardMode='',cardIndex=0,cardSeconds=0,cardClock=0,read=0,replaying=false;
 const g=new Delivery.Run(id=>Sound.play(id),s=>{
@@ -28,9 +28,9 @@ if(new URLSearchParams(location.search).has('qa'))Object.defineProperty(window,'
   activity:g.diagnostics().story_seconds,streetRock:g.streetRock,travel:g.travel,rescueFx:g.rescueFx
 })}),configurable:false});
 function renderStory(){
-  const cards=StoryCards[cardMode],card=cards[cardIndex],idx=Voyage.books.indexOf(cardMode);
+  const cards=StoryCards[cardMode],card=cards[cardIndex];
   read=Math.max(read,cardIndex+1);
-  $('story-label').textContent=labels[Math.floor(idx/2)]+(idx%2?'  ✦  الحصيلة':'  ✦  البداية');
+  $('story-label').textContent=storyLabels[cardMode];
   $('story-title').textContent=card.title;$('story-text').textContent=card.text;
   $('story-count').textContent=(cardIndex+1)+' / '+cards.length;
   $('story-prev').disabled=cardIndex===0;
