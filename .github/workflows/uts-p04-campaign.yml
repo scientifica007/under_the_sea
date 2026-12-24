@@ -1,0 +1,35 @@
+name: UTS P04 Campaign Integration
+on:
+  push:
+    branches: ['production/unified-campaign']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Campaign progression
+        run: node tests/campaign.cjs
+      - name: Preserved classic routes
+        run: |
+          node tests/play.cjs
+          node tests/stage2.cjs
+      - name: Full adventure routes
+        run: |
+          node slice/test.cjs
+          node slice/alpha-test.cjs
+      - name: Full adventure browser
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node slice/browser-qa.cjs
+      - name: Evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uts-p04-integration-evidence
+          path: qa-evidence/
+          if-no-files-found: warn
+          retention-days: 14

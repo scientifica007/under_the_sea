@@ -1,0 +1,10 @@
+# UTS-P04 integration candidate — 2026-12-24
+Base: 8fc8bd95a1f14e34f67e6499570824294166a805 (0.10.0 Beta).
+Stage 1 uses preserved game.js/app.js/art/stage.js (app only completion hook).
+Stage 2 balanced: 861002563f1916f5da58fd202777ef6c62e0bba2; stage2-game.js blob 8347aa18ee77ede46803bc898291c958024d8dd4.
+Stage 3 rebuilt: 72c86b21b4eb233a6e88777f192c6698831eb3c0; stage3-game.js blob 02e59176ccaa2f9fbefce3a37adf9d3f52e8267f.
+Stage 4 is the qualified 0.10.0 Beta, with text clarification and progression hook only.
+Stage 1-3 engines/art unchanged. Actual child-tested binary identity not independently proven.
+Campaign localStorage key uts.campaign.v1. New players start at stage 1; earlier completion cannot be inferred from the legacy games (no persistent win flag). Completing/replaying any unlocked stage never relocks stages. Client-side progression is a game rule, not an authentication boundary.
+Local URL: http://127.0.0.1:8005/ (from repository root).
+No public deployment until owner approval. Stage 4 save is separate; stages 1–3 retain their original session-only checkpoints.

@@ -26,6 +26,7 @@ const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json(),ta
 socket.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(!p)return;pending.delete(m.id);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);else if(m.method==='Network.loadingFailed'&&!m.params.canceled)failed.push(m.params.errorText)};
 await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
 await nav(origin+'/slice/qa.html?autorun');await until(()=>ev('document.documentElement.dataset.result'), 'Canvas QA',20000);
+await ev('localStorage.setItem("uts.campaign.v1",JSON.stringify({v:1,completed:3,last:4}))');
 const qa=await ev('document.getElementById("status").textContent');fs.writeFileSync(path.join(out,'canvas-qa.txt'),qa);console.log(qa);await assert(await ev('document.documentElement.dataset.result==="PASS"'),'real Canvas QA');
 const samples=await ev('window.samples');
 const images=await ev('Array.from(document.querySelectorAll("#shots canvas"),c=>c.toDataURL("image/png"))');for(let i=0;i<images.length;i++)fs.writeFileSync(path.join(out,'scene-'+String(i+1).padStart(2,'0')+'.png'),Buffer.from(images[i].split(',')[1],'base64'));

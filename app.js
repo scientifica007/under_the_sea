@@ -196,7 +196,7 @@ function mountTide(run=new Tide.Run(Sound.play),live=true){
     if(mode!=='play')return;
     run.tick(Tide.STEP,Number(isHeld('right'))-Number(isHeld('left')));
     if(speech!==(run.speech[0]||null)){clear();sync();}
-    if(run.won)scene('win');
+    if(run.won){window.Campaign?.complete(1);scene('win');}
   }
   function animate(stamp){
     const dt=last?Math.min((stamp-last)*.001,.1):0;last=stamp;

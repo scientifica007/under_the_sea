@@ -115,7 +115,7 @@ $('pause').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
 $('mute').onclick=()=>{Sound.toggle();$('mute').textContent=Sound.muted?'صامت':'الصوت'};
 $('reset').onclick=()=>{
   if(!confirm('هل تبدأ المغامرة من جديد؟ سيُستبدل تقدّم هذه النسخة.'))return;
-  g.reset();cardMode='';$('story').hidden=true;frameTimes=[];maxFrame=0;portraitKey='';
+  g.reset();campaignReported=false;cardMode='';$('story').hidden=true;frameTimes=[];maxFrame=0;portraitKey='';
   try{localStorage.setItem(storage,'null')}catch{}
   saveState='';$('pause').textContent='إيقاف';welcome();
 };
@@ -157,7 +157,9 @@ function ui(){
   $('dialog').hidden=!g.speech.length||!!cardMode;
   if(g.speech.length){put('speaker',g.speech[0][0]);put('line',g.speech[0][1]);portrait(g.speech[0][0])}
 }
+let campaignReported=false;
 function frame(now){
+  if(g.won&&!campaignReported){campaignReported=true;window.Campaign?.complete(4);}
   let raw=now-last,dt=Math.max(0,Math.min(.05,raw/1000));last=now;
   if(!paused){
     if(raw>0&&raw<1000){frameTimes.push(raw);if(frameTimes.length>7200)frameTimes.shift();maxFrame=Math.max(maxFrame,raw)}

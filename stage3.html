@@ -9,6 +9,7 @@
   <link rel="preload" href="./fonts/kufi.woff" as="font" type="font/woff" crossorigin>
   <title>منارة الأعماق | تحت البحر</title>
   <link rel="stylesheet" href="./style.css">
+<script src="./campaign.js" data-stage="3"></script>
 </head>
 <body>
 <main id="game" data-screen="title" aria-label="تحت البحر">
@@ -31,7 +32,8 @@
     <h1 id="logo"><span data-words="منارة">منارة</span> <span data-words="الأعماق">الأعماق</span></h1>
     <button class="primary" id="start"><span class="play"></span>ابدأ المغامرة</button>
     <button id="help" class="link"><svg viewBox="0 0 20 18"><path d="M1 2h7v1h4V2h7v13h-7v1H8v-1H1zm2 2v9h5v1h1V5H8V4zm9 0v1h-1v9h1v-1h5V4z" fill-rule="evenodd"/></svg>طريقة اللعب</button>
-<button class="link" onclick="location.href='./stage2.html'">المرحلة الثانية</button>
+
+  <a class="link" href="./index.html">خريطة المغامرات</a>
   </section>
   <div id="hud" hidden>
     <div id="mission">
@@ -73,14 +75,17 @@
       <p id="mobileHint">على الهاتف، أمسك زر الحركة بإبهام واقفز بالآخر. جرّب اللعب أفقيًا.</p>
       <button class="primary" id="resume">عودة</button>
       <button class="link" id="again" hidden>البدء من جديد</button>
+<button class="link" onclick="if(confirm('العودة إلى الخريطة؟ ستبدأ هذه الجولة من جديد لاحقًا.'))location.href='./index.html'">خريطة المغامرات</button>
     </section>
     <section id="win" class="panel" hidden>
       <canvas width="154" height="63" id="prize"></canvas>
       <h2>اكتملت المرحلة الثالثة</h2>
       <p>عادت الطاقة وأضاءت منارة الأعماق!</p>
       <div id="reward"><canvas width="25" height="25"></canvas><span></span></div>
-      <button class="primary" id="replay">إعادة اللعب</button>
-<button class="link" onclick="location.href='./stage2.html'">العودة إلى المرحلة الثانية</button>
+      <button class="primary" onclick="location.href='./slice/'">المغامرة التالية: يوم التوصيل المستحيل</button>
+<button class="link" id="replay">إعادة اللعب</button>
+
+    <a class="link" href="./index.html">خريطة المغامرات</a>
     </section>
   </div>
   <noscript>يتطلّب تشغيل اللعبة تفعيل جافاسكريبت.</noscript>
