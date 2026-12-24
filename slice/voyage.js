@@ -490,7 +490,7 @@ const Voyage=(()=>{
       this.projectiles();
     }
     diagnostics(){
-      return {...super.diagnostics(),version:'0.9.5-beta',chapter:this.chapter,completed:this.won,
+      return {...super.diagnostics(),version:'0.10.0-beta',chapter:this.chapter,completed:this.won,
         clue_recovered:this.complete,progress:this.snapshot(),scene_visits:this.visits,
         event_counts:this.tallies,retries:this.tries,assistance:this.assists,story_seconds:+this.cardTime.toFixed(2),
         story_cards:this.cardHistory,tube_learning:{guidance:this.tubeGuidance,hint_reason:this.tubeHintReason||null,active_seconds:+this.tubeAge.toFixed(2)},souvenirs:{found:this.souvenirCount,total:5,items:this.souvenirs.map(({id,found})=>({id,found}))},session_scope:'current visit; progression persists locally'};
