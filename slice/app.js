@@ -25,7 +25,7 @@ $('start').onclick=()=>{Sound.ready();menuOpen=false;$('welcome').hidden=true;$(
 if(new URLSearchParams(location.search).has('qa'))Object.defineProperty(window,'UTS_QA',{value:Object.freeze({read:()=>({
   scene:g.scene,x:g.p.x,y:g.p.y,jumps:g.jumps,shots:g.shots,held:g.held,delivered:g.delivered,briefed:g.briefed,
   paused,keys:[...keys],cardMode,chapter:g.chapter,won:g.won,cargo:g.a.cargo,seen:[...g.a.seen],rescued:g.a.rescue,
-  activity:g.diagnostics().story_seconds,streetRock:g.streetRock,travel:g.travel,rescueFx:g.rescueFx
+  activity:g.diagnostics().story_seconds,streetRock:g.streetRock,travel:g.travel,rescueFx:g.rescueFx,tubeGuidance:g.tubeGuidance,missionAt:g.mission.at
 })}),configurable:false});
 function renderStory(){
   const cards=StoryCards[cardMode],card=cards[cardIndex];

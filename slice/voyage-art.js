@@ -403,7 +403,7 @@ function extras(g,w){
     }
     if(scene==='diner'&&g.won&&!a.supper)snailMail(385,144+sin(t*2)*2);
     if(scene==='diner'&&g.sticker&&!g.delivered)glint(p.x-16*p.face,p.y-23,2+round(2*sin(6*t)),sun);
-    if(scene==='returns'&&a.cargo>=0&&g.assists.tube){
+    if(scene==='returns'&&a.cargo>=0&&g.tubeGuidance==='assisted'){
       const x=Voyage.bays[a.cargo];
       halo(x,153,55,'#7efbe590');glint(x-31,131+sin(t*5)*4,5,mint);glint(x+31,131+sin(t*5)*4,5,mint);
     }

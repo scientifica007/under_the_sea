@@ -71,7 +71,7 @@ function alphaRoute(g,extra=false,capture=()=>{}){
   for(let n=0;n<3;n++){
     at(1110);shoot();const k=a.cargo;check(k>=0,'capture rotating mail');
     if(extra&&n===0){const wrong=(k+1)%3;at(Voyage.bays[wrong]);use('tube'+wrong);check(a.cargo===k&&!a.sent,'wrong chute retains cargo');}
-    at(Voyage.bays[k]);capture('tubes',g);use('tube'+k);
+    at(Voyage.bays[k]);capture('tubes',g);if(n===1)capture('tube-second',g);use('tube'+k);
     check(Voyage.count(a.sent)===n+1,'restore outlet');saved();
   }
   check(a.sent===7&&!a.rescue&&!g.sticker,'sticker removed');

@@ -1,4 +1,4 @@
-UNDER THE SEA • UTS-P03 0.9.4 Beta candidate
+UNDER THE SEA • UTS-P03 0.9.5 Beta candidate
 يوم التوصيل المستحيل
 
 فكّ ضغط الحزمة أولًا، ثم افتح الطرفية داخل المجلد الذي يحوي art وfonts وslice.

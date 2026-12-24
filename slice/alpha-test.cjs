@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const code=['game.js','voyage.js','alpha-routes.js'].map(read).join('\n')+'\n'+read('test.cjs').slice(read('test.cjs').indexOf('function run('),read('test.cjs').indexOf('function checkGuidance('));
-const {run,Delivery,alphaRoute}=vm.runInNewContext(code+'\n;({run,Delivery,alphaRoute})');
+const {run,Delivery,Voyage,alphaRoute}=vm.runInNewContext(code+'\n;({run,Delivery,Voyage,alphaRoute})');
 for(const extra of [false,true]){
   const g=run(Delivery,extra,true);
   const r=alphaRoute(g,extra);console.log(r);
@@ -49,3 +49,23 @@ assert.equal(walk.tallies.supper,rewards);
 walk.enter('station',950,false);assert.equal(walk.mission.at,null);walk.enter('returns',1900,false);assert.equal(walk.mission.at,null);
 walk.enter('bottom',1900,false);assert.equal(walk.mission.at,null);walk.enter('fields',2170,false);assert.equal(walk.mission.at,null);
 console.log('Optional souvenir journal, completion, no spoilers, no duplicate reward, free exploration OK');
+
+// P03.06 — qualification of scaffolding, fading and restoration of help.
+let firstTube,secondTube;alphaRoute(run(Delivery,false,true),false,(id,w)=>{if(id==='tubes'&&!firstTube)firstTube=w.snapshot();if(id==='tube-second')secondTube=w.snapshot()});
+const learner=new Delivery.Run();assert.ok(learner.restore(firstTube));assert.equal(learner.tubeGuidance,'guided');assert.equal(learner.mission.at,learner.a.cargo>=0?Voyage.bays[learner.a.cargo]:null);
+assert.ok(learner.restore(secondTube));assert.equal(learner.tubeGuidance,'independent');assert.equal(learner.mission.at,null);
+const heldParcel=learner.a.cargo,wrongBay=(heldParcel+1)%3;learner.p.x=Voyage.bays[wrongBay];learner.action('use');
+assert.equal(learner.a.cargo,heldParcel);assert.equal(learner.tubeGuidance,'assisted');assert.equal(learner.mission.at,Voyage.bays[heldParcel]);assert.equal(learner.tallies.tube_hint,1);
+learner.action('use');assert.equal(learner.tallies.tube_hint,1);
+learner.p.x=Voyage.bays[heldParcel];learner.action('use');
+assert.equal(learner.a.cargo,-1);assert.equal(learner.tubeGuidance,null);assert.equal(learner.tubeHintReason,'');
+assert.ok(learner.events.some(e=>e.type==='tube_solution'&&e.guidance==='assisted'));
+assert.ok(learner.restore(secondTube));const dt=Delivery.STEP;learner.tell([['كارين','جرّب بنفسك.']]);
+for(let i=0;i<Math.ceil(16/dt);i++)learner.tick(dt,0);
+assert.equal(learner.tubeAge,0);while(learner.speech.length)learner.action('use');
+for(let i=0;i<Math.ceil(14.1/dt);i++)learner.tick(dt,0);
+assert.equal(learner.tubeGuidance,'assisted');assert.equal(learner.tubeHintReason,'active_time');assert.equal(learner.tallies.tube_hint,1);
+assert.equal(learner.mission.at,Voyage.bays[learner.a.cargo]);
+assert.ok(learner.restore(secondTube));assert.equal(learner.tubeGuidance,'independent');assert.equal(learner.tubeAge,0);
+console.log('Scaffolding, fading, mismatch recovery, dialogue-excluded timer and reload OK');
+

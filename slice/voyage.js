@@ -47,7 +47,7 @@ const Voyage=(()=>{
       super.reset();
       this.a=initial();this.visits={home:1};this.tries={};this.assists={};
       this.tallies={};this.cardTime=0;this.cardHistory=[];this.flash=null;
-      this.travel=0;this.blink=0;this.relay=0;this.follow=85;this.rescueFx=0;
+      this.travel=0;this.blink=0;this.relay=0;this.follow=85;this.rescueFx=0;this.tubeAge=0;this.tubeHintReason='';
       this.surge=0;this.busClock=0;this.aboard=false;this.lift=0;
       this.startZone=0;this.noticeTTL=0;this.inbound=false;
     }
@@ -121,7 +121,7 @@ const Voyage=(()=>{
       if(scene==='fields'&&record)this.inbound=x<160&&this.complete;
       super.enter(scene,x,false);
       this.startZone=this.elapsed;this.aboard=false;this.lift=0;this.busClock=0;this.surge=0;
-      this.blink=0;this.notice='';this.flash=null;this.follow=x-44;this.rescueFx=0;
+      this.blink=0;this.notice='';this.flash=null;this.follow=x-44;this.rescueFx=0;this.tubeAge=0;this.tubeHintReason='';
       if(scene==='bottom')this.check=x>1220?1780:x>1050?1162:112;
       if(scene==='returns'&&x>900)this.check=x>2200?x:x>1700?1900:948;
       if(record){if(this.visits[scene]>1)this.log('revisit');this.record();this.sound('door');}
@@ -145,6 +145,17 @@ const Voyage=(()=>{
       const u=t<2?0:t<5?(t-2)/3:t<7?1:(10-t)/3;
       const f=.5-.5*Math.cos(Math.PI*u);
       return {x:1260+420*f,y:218-39*Math.sin(Math.PI*f),stop:t<2?'left':t>=5&&t<7?'right':'',phase:t};
+    }
+    // The first parcel demonstrates the procedure. Subsequent parcels require matching symbols.
+    // Assistance returns on a mistake or after 14 active seconds carrying that parcel.
+    get tubeGuidance(){
+      if(this.scene!=='returns'||this.a.cargo<0||this.a.sent===7)return null;
+      if(this.tubeHintReason)return 'assisted';
+      return this.a.sent===0?'guided':'independent';
+    }
+    showTubeHint(reason){
+      if(this.tubeHintReason||this.a.cargo<0)return;
+      this.tubeHintReason=reason;this.log('tube_hint',{reason,cargo:this.a.cargo});
     }
     get cargoNow(){
       const q=[0,1,2].filter(i=>!(this.a.sent&(1<<i)));
@@ -256,17 +267,19 @@ const Voyage=(()=>{
           const i=x<416?0:x<756?1:-1;
           if(i===-1)return t('أوقف السيور',947);
           const d=this.piston(i);
-          return m('اعبر تحت الذراع',d.up&&!d.warn?'أخضر! اعبر الآن.':d.slow?'زادت مهلة العبور. انتظر الأخضر.':'توقّف حتى يضيء السهم الأخضر.',d.x+32,'→');
+          return m('اعبر تحت الذراع',d.up&&!d.warn?'✓ اعبر الآن.':d.warn&&d.up?'! سيغلق الذراع. انتظر الدورة التالية.':d.slow?'زادت مهلة العبور. انتظر علامة ✓.':'✕ توقّف حتى تظهر علامة ✓.',d.x+32,'→');
         }
         if(a.sent!==7){
           if(a.cargo<0)return m('التقط طردًا من البكرة','عند البكرة اضغط F. احفظ شكل ختمه.',1110,'F');
-          return m('أوصل طرد '+symbols[a.cargo],'اختر الأنبوب المطابق واضغط E.',bays[a.cargo]);
+          const guidance=this.tubeGuidance;
+          if(guidance==='independent')return m('أوصل طرد '+symbols[a.cargo],'ابحث بنفسك عن الأنبوب الذي يحمل الرمز نفسه، ثم اضغط E.');
+          return m('أوصل طرد '+symbols[a.cargo],guidance==='assisted'?'هذا هو الأنبوب المطابق. اقترب واضغط E.':'اتبع السهم إلى الأنبوب المطابق، ثم اضغط E.',bays[a.cargo]);
         }
         if(!a.rescue)return m('حرّر غاري','من اليسار أطلق فقاعة نحو غاري.',1900,'F');
         if(this.won)return m('قاعة الفرز','مكتب البريد يسارًا، والغواصة إلى الحي يمينًا.');
         if(x<2450){
           const i=x<2180?2:3,d=this.piston(i);
-          return m('رافق غاري إلى الغواصة',d.up&&!d.warn?'اعبرا معًا تحت الضوء الأخضر!':'انتظر الضوء الأخضر. غاري معك.',d.x+38,'→');
+          return m('رافق غاري إلى الغواصة',d.up&&!d.warn?'✓ اعبرا معًا الآن!':d.warn&&d.up?'! انتظر؛ سيغلق الذراع.':'✕ انتظر علامة ✓. غاري معك.',d.x+38,'→');
         }
         return t('عد مع غاري إلى الحي',2600);
       }
@@ -336,8 +349,9 @@ const Voyage=(()=>{
         case 'tube0':case 'tube1':case 'tube2':{
           const n=Number(id[4]);
           if(a.cargo<0){this.notify((a.sent>>n)&1?'وصل هذا الطرد!':'التقط طردًا عند البكرة أولًا');break;}
-          if(n!==a.cargo){this.miss('tube','ليس هذا الأنبوب. ابحث عن '+symbols[a.cargo]);return;}
-          a.sent|=1<<n;if(a.sent===7)this.sticker=false;a.cargo=-1;this.flash={t:this.t,kind:n,x:bays[n]};this.reward('route_'+n);
+          if(n!==a.cargo){this.miss('tube','ليس هذا الأنبوب. طردك ما زال معك؛ ابحث عن '+symbols[a.cargo]);this.showTubeHint('mismatch');return;}
+          this.log('tube_solution',{cargo:n,guidance:this.tubeGuidance,hint:this.tubeHintReason||null});
+          a.sent|=1<<n;if(a.sent===7)this.sticker=false;a.cargo=-1;this.tubeAge=0;this.tubeHintReason='';this.flash={t:this.t,kind:n,x:bays[n]};this.reward('route_'+n);
           this.notify(['عادت صخرة بسيط!','وصلت حقيبة شفيق!','أُرسل صندوق بلانكتون!'][n]);
           if(a.sent===7){
             this.check=1900;this.sticker=false;this.record();
@@ -398,7 +412,7 @@ const Voyage=(()=>{
         }
         if(this.scene==='returns'&&a.off){
           if(a.sent!==7&&a.cargo<0&&hits(1110,193,45)){
-            a.cargo=this.cargoNow;b.life=0;this.reward('reel_'+a.cargo);this.notify('طرد '+symbols[a.cargo]);
+            a.cargo=this.cargoNow;b.life=0;this.tubeAge=0;this.tubeHintReason='';this.reward('reel_'+a.cargo);this.notify('طرد '+symbols[a.cargo]);
           }else if(a.sent===7&&!a.rescue&&hits(1900,177,39,40)){
             a.rescue=true;b.life=0;this.check=1900;this.follow=1900;this.surge=0;this.rescueFx=1.25;this.reward('rescue');
             this.tell([['غاري','مياو!'],['سبونج بوب','أخيرًا! ابقَ معي. هناك بابان قبل الغواصة.']]);
@@ -420,6 +434,9 @@ const Voyage=(()=>{
       }
       const a=this.a,p=this.p,zone=this.scene;
       this.relay+=dt;this.surge+=dt;
+      if(this.tubeGuidance==='independent'){
+        this.tubeAge+=dt;if(this.tubeAge>=14)this.showTubeHint('active_time');
+      }
       const before=this.bus,wasOn=this.aboard;
       const prevX=p.x;
       if(zone==='bottom'){
@@ -473,10 +490,10 @@ const Voyage=(()=>{
       this.projectiles();
     }
     diagnostics(){
-      return {...super.diagnostics(),version:'0.9.4-beta',chapter:this.chapter,completed:this.won,
+      return {...super.diagnostics(),version:'0.9.5-beta',chapter:this.chapter,completed:this.won,
         clue_recovered:this.complete,progress:this.snapshot(),scene_visits:this.visits,
         event_counts:this.tallies,retries:this.tries,assistance:this.assists,story_seconds:+this.cardTime.toFixed(2),
-        story_cards:this.cardHistory,souvenirs:{found:this.souvenirCount,total:5,items:this.souvenirs.map(({id,found})=>({id,found}))},session_scope:'current visit; progression persists locally'};
+        story_cards:this.cardHistory,tube_learning:{guidance:this.tubeGuidance,hint_reason:this.tubeHintReason||null,active_seconds:+this.tubeAge.toFixed(2)},souvenirs:{found:this.souvenirCount,total:5,items:this.souvenirs.map(({id,found})=>({id,found}))},session_scope:'current visit; progression persists locally'};
     }
   }
   Delivery.Run=Adventure;
