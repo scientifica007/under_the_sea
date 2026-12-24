@@ -63,7 +63,7 @@ await loadSample('station','station');
 await assert(await ev('UTS_QA.read().cargo===0&&!UTS_QA.read().paused'),'restore package at stamp');
 await tap('KeyE');await tap('KeyF');await wait(180);
 await assert(await ev('JSON.parse(localStorage.getItem("uts.delivery.alpha.v5")).alpha.sorted===1'),'keyboard stamp accepted');await dialogue();
-await loadSample('gary','returns');await tap('KeyF');await wait(230);await dialogue();
+await loadSample('gary','returns');await tap('KeyF');await until(()=>ev('UTS_QA.read().rescued&&UTS_QA.read().rescueFx>0'),'Gary rescue visual cue');await screen('gary-rescue-motion');await assert(await ev('UTS_QA.read().rescueFx>0'),'rescue cue in browser');await dialogue();await until(()=>ev('UTS_QA.read().rescueFx===0'),'rescue cue completes');await screen('gary-released');await assert(true,'rescue cue completes without blocking dialogue or progress');
 await assert(await ev('UTS_QA.read().rescued&&!UTS_QA.read().won'),'save and rescue, finale still pending');
 await loadSample('submarine','returns');await tap('KeyE');await until(()=>ev('UTS_QA.read().cardMode==="homecoming"'),'homecoming');
 await screen('homecoming');await tap('KeyE');await tap('KeyE');await screen('epilogue');await tap('KeyE');await wait(790);
@@ -80,7 +80,7 @@ await ev('document.getElementById("export").click()');
 const exportPath=path.join(out,'uts-p03-diagnostics.json');
 await until(()=>fs.existsSync(exportPath),'diagnostics download');
 const diagnostics=JSON.parse(fs.readFileSync(exportPath,'utf8'));
-await assert(diagnostics.completed&&diagnostics.chapter==='END'&&diagnostics.story_cards.length===10&&diagnostics.version==='0.9.1-beta'&&diagnostics.progress.alpha.sent===7,'JSON exported after full keyboard route');
+await assert(diagnostics.completed&&diagnostics.chapter==='END'&&diagnostics.story_cards.length===10&&diagnostics.version==='0.9.2-beta'&&diagnostics.progress.alpha.sent===7,'JSON exported after full keyboard route');
 await nav(origin+'/slice/benchmark.html');await until(()=>ev('document.documentElement.dataset.result'),'36 second benchmark',165000);await assert(await ev('document.documentElement.dataset.result==="MEASURED"'),'36s benchmark completed');const performanceReport=JSON.parse(await ev('document.getElementById("status").textContent'));fs.writeFileSync(path.join(out,'performance.json'),JSON.stringify(performanceReport,null,2));console.log('BENCHMARK '+JSON.stringify(performanceReport));await assert(errors.length===0,'no uncaught browser exceptions');await assert(failed.length===0,'no failed network loads');
 fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'PASS',checks,qa:JSON.parse(qa),performance:performanceReport,errors,failed},null,2));console.log(JSON.stringify({status:'PASS',checks,canvas:JSON.parse(qa).real_canvas_frames,cast_raster_checks:JSON.parse(qa).cast_raster_checks,guidance_checks:JSON.parse(qa).guidance_checks,story_card_frames:JSON.parse(qa).story_card_frames})); 
 }catch(e){fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'FAIL',checks,error:String(e),errors,failed},null,2));console.error(e,checks,errors,failed);if(socket?.readyState===1)await screen('failure').catch(()=>{});process.exitCode=1}finally{socket?.close();proc?.kill();server.close();try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})()

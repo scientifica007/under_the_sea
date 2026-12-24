@@ -12,6 +12,14 @@ for(const extra of [false,true]){
 // Additional return and resume coverage, using a live P01 completion.
 const g=run(Delivery,false,true);
 const assert=require('node:assert/strict');
+// Independent visual lifecycle test from a real route checkpoint.
+let beforeRescue;alphaRoute(run(Delivery,false,true),false,(id,w)=>{if(id==='gary')beforeRescue=w.snapshot()});
+const visual=new Delivery.Run();assert.ok(visual.restore(beforeRescue));assert.equal(visual.rescueFx,0);visual.action('shoot');
+for(let i=0;i<120&&!visual.a.rescue;i++)visual.tick(Delivery.STEP,0);
+assert.ok(visual.a.rescue&&visual.rescueFx>0&&visual.speech.length);const cue=visual.rescueFx;visual.tick(Delivery.STEP,0);assert.ok(visual.rescueFx<cue);
+for(let i=0;i<180;i++)visual.tick(Delivery.STEP,0);assert.equal(visual.rescueFx,0);assert.ok(visual.a.rescue&&!visual.won);
+const restoredRescue=new Delivery.Run();assert.ok(restoredRescue.restore(visual.snapshot()));assert.equal(restoredRescue.rescueFx,0);assert.ok(restoredRescue.a.rescue);
+console.log('Rescue visual lifecycle: start, dialogue, completion, safe reload OK');
 g.enter('street',1360);
 g.action('use');
 assert.equal(g.scene,'fields');

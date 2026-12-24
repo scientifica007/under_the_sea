@@ -25,7 +25,7 @@ $('start').onclick=()=>{Sound.ready();menuOpen=false;$('welcome').hidden=true;$(
 if(new URLSearchParams(location.search).has('qa'))Object.defineProperty(window,'UTS_QA',{value:Object.freeze({read:()=>({
   scene:g.scene,x:g.p.x,y:g.p.y,jumps:g.jumps,shots:g.shots,held:g.held,delivered:g.delivered,briefed:g.briefed,
   paused,keys:[...keys],cardMode,chapter:g.chapter,won:g.won,cargo:g.a.cargo,seen:[...g.a.seen],rescued:g.a.rescue,
-  activity:g.diagnostics().story_seconds,streetRock:g.streetRock,travel:g.travel
+  activity:g.diagnostics().story_seconds,streetRock:g.streetRock,travel:g.travel,rescueFx:g.rescueFx
 })}),configurable:false});
 function renderStory(){
   const cards=StoryCards[cardMode],card=cards[cardIndex],idx=Voyage.books.indexOf(cardMode);
@@ -126,7 +126,8 @@ function portrait(name){
   portraitKey=name;const pc=$('portrait').getContext('2d');pc.clearRect(0,0,56,56);Pixel.set(pc);
   const id=({'غاري':'pet','بسيط':'anchor','شفيق':'sound','مستر سلطع':'chef','ساندي':'scout','سبونج بوب':'pilot'})[name];
   if(id)SliceCast.draw(id,28,54,g.t,'idle',1,.95);
-  else VoyageArt.radio(28,54,1,name==='بلانكتون',.84);
+  else if(name==='بلانكتون'||name==='كارين')VoyageArt.remotePortrait(name==='بلانكتون'?'plankton':'karen',28,28,.93,g.t);
+  else VoyageArt.radio(28,54,g.t,1,.84);
   Pixel.set(ctx);
 }
 function ui(){

@@ -26,6 +26,8 @@ const fullRoutes=[false,true].map(extra=>alphaRoute(run(Delivery,extra,true),ext
  check(tones.size>25,'blank new scene '+id);
  const block=document.createElement('section');block.append(id,c);shots.append(block);frames++;
 }));
-check(gallery.size===10,'new scene coverage');window.samples=resume;
-out.textContent=JSON.stringify({status:'PASS',routes,fullRoutes,real_canvas_frames:frames,story_card_frames:storyFrames,cast_raster_checks:castChecks,guidance_checks:guidanceChecks,assist_checks:assistChecks,browser:navigator.userAgent,viewport:[innerWidth,innerHeight]},null,2);document.documentElement.dataset.result='PASS'}catch(e){out.textContent='FAIL: '+e.stack;document.documentElement.dataset.result='FAIL'}}
+check(gallery.size===11,'new scene coverage');window.samples=resume;
+const remoteCanvases=['plankton','karen'].map(id=>{const c=document.createElement('canvas');c.width=c.height=56;const ctx=c.getContext('2d',{willReadFrequently:true});Pixel.set(ctx);VoyageArt.remotePortrait(id,28,28,.93,1);const d=ctx.getImageData(0,0,56,56).data;let visible=0;const tones=new Set();for(let i=0;i<d.length;i+=4)if(d[i+3]){visible++;tones.add(d.slice(i,i+3).join(','));}check(visible>250&&tones.size>5,'remote portrait '+id);const block=document.createElement('section');block.append('Remote portrait — '+id,c);shots.append(block);return Array.from(d);});
+check(remoteCanvases[0].some((v,i)=>v!==remoteCanvases[1][i]),'remote portraits are distinct');
+out.textContent=JSON.stringify({status:'PASS',routes,fullRoutes,real_canvas_frames:frames,story_card_frames:storyFrames,remote_portrait_checks:3,cast_raster_checks:castChecks,guidance_checks:guidanceChecks,assist_checks:assistChecks,browser:navigator.userAgent,viewport:[innerWidth,innerHeight]},null,2);document.documentElement.dataset.result='PASS'}catch(e){out.textContent='FAIL: '+e.stack;document.documentElement.dataset.result='FAIL'}}
 document.getElementById('run').onclick=qa;if(new URLSearchParams(location.search).has('autorun'))qa();

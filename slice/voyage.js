@@ -47,7 +47,7 @@ const Voyage=(()=>{
       super.reset();
       this.a=initial();this.visits={home:1};this.tries={};this.assists={};
       this.tallies={};this.cardTime=0;this.cardHistory=[];this.flash=null;
-      this.travel=0;this.blink=0;this.relay=0;this.follow=85;
+      this.travel=0;this.blink=0;this.relay=0;this.follow=85;this.rescueFx=0;
       this.surge=0;this.busClock=0;this.aboard=false;this.lift=0;
       this.startZone=0;this.noticeTTL=0;this.inbound=false;
     }
@@ -115,7 +115,7 @@ const Voyage=(()=>{
       if(scene==='fields'&&record)this.inbound=x<160&&this.complete;
       super.enter(scene,x,false);
       this.startZone=this.elapsed;this.aboard=false;this.lift=0;this.busClock=0;this.surge=0;
-      this.blink=0;this.notice='';this.flash=null;this.follow=x-44;
+      this.blink=0;this.notice='';this.flash=null;this.follow=x-44;this.rescueFx=0;
       if(scene==='bottom')this.check=x>1220?1780:x>1050?1162:112;
       if(scene==='returns'&&x>900)this.check=x>2200?x:x>1700?1900:948;
       if(record){if(this.visits[scene]>1)this.log('revisit');this.record();this.sound('door');}
@@ -390,7 +390,7 @@ const Voyage=(()=>{
           if(a.sent!==7&&a.cargo<0&&hits(1110,193,45)){
             a.cargo=this.cargoNow;b.life=0;this.reward('reel_'+a.cargo);this.notify('طرد '+symbols[a.cargo]);
           }else if(a.sent===7&&!a.rescue&&hits(1900,177,39,40)){
-            a.rescue=true;b.life=0;this.check=1900;this.follow=1900;this.surge=0;this.reward('rescue');
+            a.rescue=true;b.life=0;this.check=1900;this.follow=1900;this.surge=0;this.rescueFx=1.25;this.reward('rescue');
             this.tell([['غاري','مياو!'],['سبونج بوب','أخيرًا! ابقَ معي. هناك بابان قبل الغواصة.']]);
           }
         }
@@ -398,6 +398,7 @@ const Voyage=(()=>{
       this.bubbles=this.bubbles.filter(b=>b.life>0);
     }
     tick(dt,dir=0){
+      this.rescueFx=Math.max(0,this.rescueFx-dt);
       if(this.speech.length){if(this.scene==='chase')this.travel=Math.max(0,this.travel-dt);super.tick(dt,dir);return;}
       if(this.noticeTTL>0){this.noticeTTL-=dt;if(this.noticeTTL<=0)this.notice='';}
       this.blink=Math.max(0,this.blink-dt);this.travel=Math.max(0,this.travel-dt);
@@ -462,7 +463,7 @@ const Voyage=(()=>{
       this.projectiles();
     }
     diagnostics(){
-      return {...super.diagnostics(),version:'0.9.1-beta',chapter:this.chapter,completed:this.won,
+      return {...super.diagnostics(),version:'0.9.2-beta',chapter:this.chapter,completed:this.won,
         clue_recovered:this.complete,progress:this.snapshot(),scene_visits:this.visits,
         event_counts:this.tallies,retries:this.tries,assistance:this.assists,story_seconds:+this.cardTime.toFixed(2),
         story_cards:this.cardHistory,session_scope:'current visit; progression persists locally'};

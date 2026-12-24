@@ -75,7 +75,7 @@ function alphaRoute(g,extra=false,capture=()=>{}){
     check(Voyage.count(a.sent)===n+1,'restore outlet');saved();
   }
   check(a.sent===7&&!a.rescue&&!g.sticker,'sticker removed');
-  at(1820);capture('gary',g);shoot(.5);check(a.rescue&&!g.won,'rescue is not the end');saved();
+  at(1820);capture('gary',g);shoot(.5);check(a.rescue&&!g.won,'rescue is not the end');check(g.rescueFx>0&&g.rescueFx<=1.25,'rescue visual cue starts on success');capture('gary-rescued',g);saved();
   pass(2);capture('escape',g);pass(3);at(2600);capture('submarine',g);use('finishRide');card('homecoming');
   check(g.won&&g.scene==='street'&&g.diagnostics().completed,'true ending');saved();
   at(1180);use('diner');at(448);use('supper');at(85);use('street');at(690);use('squid');at(430);use('patrick');
