@@ -17,14 +17,64 @@ async function key(code,type){await cmd('Input.dispatchKeyEvent',{type,code,key:
 async function tap(code){await key(code,'keyDown');await wait(40);await key(code,'keyUp')}
 async function walkTo(hint,dir='ArrowRight'){await key(dir,'keyDown');try{await until(()=>ev('document.getElementById("hint").textContent.includes('+JSON.stringify(hint)+')'),hint,18000)}finally{await key(dir,'keyUp')}await wait(120)}
 async function dialogue(){let n=0;while(await ev('!document.getElementById("dialog").hidden')){if(++n>12)throw Error('dialogue loop');await tap('KeyE');await wait(90)}}
+// No DeviceMetricsOverride here: native window manager and trusted pointer events.
+async function nativeFullscreen(origin){
+ await cmd('Page.bringToFront');
+ const observed=[];
+ const state=()=>ev('({active:!!document.fullscreenElement,enabled:document.fullscreenEnabled,pressed:document.getElementById("fullscreen")?.getAttribute("aria-pressed"),status:document.getElementById("screen-status")?.textContent,hidden:document.getElementById("screen-status")?.hidden,width:innerWidth,height:innerHeight,focus:document.hasFocus()})');
+ async function click(id){
+  const p=await ev('(()=>{const b=document.getElementById('+JSON.stringify(id)+');b.scrollIntoView({block:"nearest"});const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,hit:document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest("button")===b}})()');
+  if(!p.hit)throw Error('Fullscreen control obstructed '+JSON.stringify(p));
+  await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y});
+  await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',buttons:1,clickCount:1});
+  await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',buttons:0,clickCount:1});
+ }
+ async function roundtrip(name){
+  await until(()=>ev('document.readyState==="complete"&&!!document.getElementById("fullscreen")'),'fullscreen page loaded');
+  const before=await state();
+  if(!before.enabled)throw Error(name+' Fullscreen API unavailable '+JSON.stringify(before));
+  await ev('window.__fullscreenEvents=[];document.addEventListener("fullscreenchange",()=>window.__fullscreenEvents.push({active:!!document.fullscreenElement}));document.addEventListener("fullscreenerror",()=>window.__fullscreenEvents.push({error:true}));');
+  await click('fullscreen');
+  try{await until(async()=>{const s=await state();if(!s.hidden&&s.status)throw Error(name+' '+JSON.stringify(s));return s.active&&s.pressed==='true'},name+' actual native entry',8000);}
+  catch(e){throw Error(String(e)+' state='+JSON.stringify(await state())+' events='+JSON.stringify(await ev('window.__fullscreenEvents')))}
+  const entered=await state();await screen(name+'-native-fullscreen');
+  await click('fullscreen');
+  await until(async()=>{const s=await state();return !s.active&&s.pressed==='false'},name+' actual native exit',8000);
+  const exited=await state(),events=await ev('window.__fullscreenEvents');
+  await assert(events.some(x=>x.active===true)&&events.some(x=>x.active===false)&&!events.some(x=>x.error),name+' native fullscreen entry/exit events');
+  observed.push({name,before,entered,exited,events});
+ }
+ await nav(origin+'/index.html');await roundtrip('campaign');
+ await assert(await ev('Campaign.snapshot().completed===0'),'campaign fullscreen preserves empty progress');
+ // Test-only seed grants access to the fourth page; full campaign progression is
+ // separately covered by the unmodified end-to-end headless suite.
+ await ev('localStorage.setItem("uts.campaign.v1",JSON.stringify({v:1,completed:3,last:4}))');
+ await nav(origin+'/slice/?qa=1');
+ await until(()=>ev('window.UTS_QA&&document.getElementById("view").dataset.mode==="welcome"'),'adventure ready');
+ await click('start');await until(()=>ev('!document.getElementById("story").hidden'),'opening card');
+ await click('story-skip');await until(()=>ev('document.getElementById("view").dataset.mode==="play"'),'adventure gameplay');
+ const saved=await ev('localStorage.getItem("uts.delivery.alpha.v5")');
+ await roundtrip('adventure');
+ await assert(await ev('Campaign.snapshot().completed===3&&localStorage.getItem("uts.delivery.alpha.v5")==='+JSON.stringify(saved)),'adventure fullscreen preserves progression');
+ await assert(await ev('document.getElementById("view").getBoundingClientRect().height>=innerHeight-2'),'adventure viewport fits window');
+ await assert(errors.length===0,'native fullscreen: no uncaught exceptions');
+ await assert(failed.length===0,'native fullscreen: no failed resource loads');
+ const report={status:'PASS',mode:'headed native window, trusted pointer input, no emulated metrics',checks,observed,errors,failed};
+ fs.writeFileSync(path.join(out,'native-fullscreen.json'),JSON.stringify(report,null,2));
+ console.log('NATIVE_FULLSCREEN '+JSON.stringify(report));
+}
+
 (async()=>{try{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const chrome=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));if(!chrome)throw Error('Set CHROME_BIN to Chrome/Chromium');
-proc=spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1280,900','about:blank'],{stdio:'ignore'});
+const nativeOnly=process.env.UTS_FULLSCREEN_ONLY==='1';
+proc=spawn(chrome,[...(nativeOnly?[]:['--headless']),'--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1280,900','about:blank'],{stdio:'ignore'});
 const port=await until(()=>{try{return Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0])}catch{return false}},'browser startup');
 const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json(),target=pages.find(x=>x.type==='page');socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j});
 socket.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(!p)return;pending.delete(m.id);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);else if(m.method==='Network.loadingFailed'&&!m.params.canceled)failed.push(m.params.errorText)};
-await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');
+if(nativeOnly){await nativeFullscreen(origin);return;}
+await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
 await require('../tests/campaign-browser.cjs')({cmd,ev,nav,until,origin,assert,screen});
 await nav(origin+'/slice/qa.html?autorun');await until(()=>ev('document.documentElement.dataset.result'), 'Canvas QA',20000);
 await ev('localStorage.setItem("uts.campaign.v1",JSON.stringify({v:1,completed:3,last:4}))');
@@ -32,13 +82,9 @@ const qa=await ev('document.getElementById("status").textContent');fs.writeFileS
 const samples=await ev('window.samples');
 const images=await ev('Array.from(document.querySelectorAll("#shots canvas"),c=>c.toDataURL("image/png"))');for(let i=0;i<images.length;i++)fs.writeFileSync(path.join(out,'scene-'+String(i+1).padStart(2,'0')+'.png'),Buffer.from(images[i].split(',')[1],'base64'));
 await nav(origin+'/slice/practice.html');await until(()=>ev('document.documentElement.dataset.practice==="0"'),'practice starts');await key('ArrowRight','keyDown');try{await until(()=>ev('document.documentElement.dataset.practice==="1"'),'practice movement')}finally{await key('ArrowRight','keyUp')}await tap('Space');await until(()=>ev('document.documentElement.dataset.practice==="2"'),'practice jump');await tap('KeyF');await until(()=>ev('document.documentElement.dataset.practice==="3"'),'practice bubble');await key('ArrowRight','keyDown');await wait(1000);await key('ArrowRight','keyUp');await wait(250);await tap('KeyE');await until(()=>ev('document.documentElement.dataset.practice==="4"'),'practice feed');await assert(await ev('localStorage.getItem("uts.delivery.alpha.v5")===null'),'practice does not save story');await screen('practice-completed');await nav(origin+'/slice/?qa=1');await until(()=>ev('!document.getElementById("welcome").hidden'),'welcome menu');await screen('welcome');await ev('document.getElementById("start").click()');await until(()=>ev('!document.getElementById("story").hidden'),'opening story');const frozen=await ev('UTS_QA.read().x');await key('ArrowRight','keyDown');await wait(180);await key('ArrowRight','keyUp');await assert(await ev('UTS_QA.read().x')===frozen,'story freezes movement');await screen('story-opening-1');await tap('KeyE');await until(()=>ev('document.getElementById("story-count").textContent==="2 / 3"'),'opening next');await screen('story-opening-2');await ev('document.getElementById("story-prev").click()');await until(()=>ev('document.getElementById("story-count").textContent==="1 / 3"'),'opening previous');await tap('KeyE');await tap('KeyE');await until(()=>ev('document.getElementById("story-count").textContent==="3 / 3"'),'opening third');await screen('story-opening-3');await tap('KeyE');await until(()=>ev('document.getElementById("story").hidden&&!UTS_QA.read().paused'),'story start play');await assert(true,'opening comic navigation and resume');await until(()=>ev('document.getElementById("objective").textContent.length>0'),'app started');await assert(await ev('document.fonts.ready.then(()=>document.fonts.check("12px Kufi"))'),'font available');await screen('opening');
-await cmd('Runtime.evaluate',{expression:'document.getElementById("fullscreen").click()',userGesture:true});
- await until(()=>ev('!!document.fullscreenElement&&document.getElementById("fullscreen").getAttribute("aria-pressed")==="true"'),'native fullscreen entered');
- await screen('adventure-fullscreen');
- await cmd('Runtime.evaluate',{expression:'document.getElementById("fullscreen").click()',userGesture:true});
- await until(()=>ev('!document.fullscreenElement&&document.getElementById("fullscreen").getAttribute("aria-pressed")==="false"'),'native fullscreen exited');
-await assert(await ev('document.getElementById("view").getBoundingClientRect().height>=innerHeight-2&&document.getElementById("view").contains(document.getElementById("touch"))'),'adventure native fullscreen and integrated viewport');
-if(await ev('UTS_QA.read().paused'))await ev('document.getElementById("resume").click()');
+
+await assert(await ev('document.getElementById("view").getBoundingClientRect().height>=innerHeight-2&&document.getElementById("view").contains(document.getElementById("touch"))'),'adventure integrated viewport');
+
 await walkTo('إطعام غاري');await tap('KeyE');await wait(140);await assert(await ev('!document.getElementById("dialog").hidden'),'keyboard interaction');await screen('dialogue');await dialogue();
 await assert(await ev('JSON.parse(localStorage.getItem("uts.delivery.alpha.v5")).fed'),'real localStorage save');
 await walkTo('اخرج إلى الحي');await tap('KeyE');await until(()=>ev('document.getElementById("scene-name").textContent==="قاع الهامور"'),'street');await screen('street');const preCombo=await ev('UTS_QA.read()');await key('ArrowRight','keyDown');await key('Space','keyDown');await key('KeyF','keyDown');await wait(100);await key('KeyF','keyUp');await key('Space','keyUp');await key('ArrowRight','keyUp');await wait(850);const postCombo=await ev('UTS_QA.read()');await assert(postCombo.scene==='street'&&postCombo.x>preCombo.x+3&&postCombo.jumps===preCombo.jumps+1&&postCombo.shots===preCombo.shots+1,'simultaneous keyboard motion/jump/bubble verified');
@@ -101,4 +147,4 @@ await assert(diagnostics.completed&&diagnostics.chapter==='END'&&diagnostics.sto
 await nav(origin+'/index.html');await assert(await ev('Campaign.snapshot().completed===4&&document.querySelectorAll(".stage.done").length===4&&document.querySelectorAll(".stage:disabled").length===0'),'all four completed stages accessible after full adventure');await screen('campaign-all-complete');
 await nav(origin+'/slice/benchmark.html');await until(()=>ev('document.documentElement.dataset.result'),'36 second benchmark',165000);await assert(await ev('document.documentElement.dataset.result==="MEASURED"'),'36s benchmark completed');const performanceReport=JSON.parse(await ev('document.getElementById("status").textContent'));fs.writeFileSync(path.join(out,'performance.json'),JSON.stringify(performanceReport,null,2));console.log('BENCHMARK '+JSON.stringify(performanceReport));await assert(errors.length===0,'no uncaught browser exceptions');await assert(failed.length===0,'no failed network loads');
 fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'PASS',checks,qa:JSON.parse(qa),performance:performanceReport,errors,failed},null,2));console.log(JSON.stringify({status:'PASS',checks,canvas:JSON.parse(qa).real_canvas_frames,cast_raster_checks:JSON.parse(qa).cast_raster_checks,guidance_checks:JSON.parse(qa).guidance_checks,story_card_frames:JSON.parse(qa).story_card_frames})); 
-}catch(e){fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({status:'FAIL',checks,error:String(e),errors,failed},null,2));console.error(e,checks,errors,failed);if(socket?.readyState===1)await screen('failure').catch(()=>{});process.exitCode=1}finally{socket?.close();proc?.kill();server.close();try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})()
+}catch(e){fs.writeFileSync(path.join(out,process.env.UTS_FULLSCREEN_ONLY==='1'?'native-fullscreen-failure.json':'report.json'),JSON.stringify({status:'FAIL',checks,error:String(e),errors,failed},null,2));console.error(e,checks,errors,failed);if(socket?.readyState===1)await screen('failure').catch(()=>{});process.exitCode=1}finally{socket?.close();proc?.kill();server.close();try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})()

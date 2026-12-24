@@ -8,12 +8,8 @@ module.exports=async({cmd,ev,nav,until,origin,assert,screen})=>{
  const raster=await ev('Array.from(document.querySelectorAll(".stage-picture"),c=>({url:c.toDataURL(),colors:new Set(Array.from(c.getContext("2d").getImageData(0,0,c.width,c.height).data).filter((v,i)=>i%4!==3)).size}))');
  await assert(raster.length===4&&new Set(raster.map(x=>x.url)).size===4&&raster.every(x=>x.colors>25),'four distinct illustrated stage cards');
  const freshMap=await ev('document.getElementById("map").toDataURL()');await screen('campaign-fresh');
- await cmd('Runtime.evaluate',{expression:'document.getElementById("fullscreen").click()',userGesture:true});
- await until(()=>ev('!!document.fullscreenElement&&document.getElementById("fullscreen").getAttribute("aria-pressed")==="true"'),'native fullscreen entered');
- await screen('campaign-fullscreen');
- await cmd('Runtime.evaluate',{expression:'document.getElementById("fullscreen").click()',userGesture:true});
- await until(()=>ev('!document.fullscreenElement&&document.getElementById("fullscreen").getAttribute("aria-pressed")==="false"'),'native fullscreen exited');
- await assert(await ev('Campaign.snapshot().completed===0&&document.querySelectorAll(".stage:disabled").length===3'),'campaign native fullscreen enter/exit preserves progress');
+ 
+ await assert(await ev('Campaign.snapshot().completed===0&&document.querySelectorAll(".stage:disabled").length===3'),'campaign map render preserves initial progress');
  for(const [url,id] of [['stage2.html',2],['stage3.html',3],['slice/',4]]){
    await cmd('Page.navigate',{url:origin+'/'+url});
    await until(()=>ev('location.search==="?locked='+id+'"&&document.querySelectorAll(".stage").length===4').catch(()=>false),'locked stage '+id);

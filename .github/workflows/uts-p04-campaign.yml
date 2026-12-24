@@ -31,6 +31,20 @@ jobs:
           cd "$RUNNER_TEMP/uts-campaign-extracted"
           node slice/test.cjs
           node slice/alpha-test.cjs
+      - name: Install native window test prerequisites
+        run: |
+          if ! command -v Xvfb >/dev/null || ! command -v openbox >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb xauth openbox
+          fi
+      - name: Native fullscreen in real browser window
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+          UTS_FULLSCREEN_ONLY: '1'
+        run: |
+          export UTS_QA_OUT="$GITHUB_WORKSPACE/qa-evidence"
+          cd "$RUNNER_TEMP/uts-campaign-extracted"
+          xvfb-run -a -s '-screen 0 1280x900x24' bash -c 'openbox > /tmp/uts-openbox.log 2>&1 & sleep 1; node slice/browser-qa.cjs'
       - name: Full adventure browser
         env:
           CHROME_BIN: /usr/bin/google-chrome
