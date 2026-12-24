@@ -33,16 +33,33 @@ async function nativeFullscreen(origin){
   await until(()=>ev('document.readyState==="complete"&&!!document.getElementById("fullscreen")'),'fullscreen page loaded');
   const before=await state();
   if(!before.enabled)throw Error(name+' Fullscreen API unavailable '+JSON.stringify(before));
-  await ev('window.__fullscreenEvents=[];document.addEventListener("fullscreenchange",()=>window.__fullscreenEvents.push({active:!!document.fullscreenElement}));document.addEventListener("fullscreenerror",()=>window.__fullscreenEvents.push({error:true}));');
+  // A request promise and fullscreenElement can settle before the queued
+  // fullscreenchange event. Await each actual event before the next gesture.
+  await ev('window.__fullscreenEvents=[];for(const type of ["fullscreenchange","webkitfullscreenchange","fullscreenerror","webkitfullscreenerror"]){document.addEventListener(type,e=>window.__fullscreenEvents.push({type:e.type,active:!!(document.fullscreenElement||document.webkitFullscreenElement),error:e.type.toLowerCase().includes("error"),time:performance.now()}));}');
+  const events=()=>ev('window.__fullscreenEvents');
+  async function transition(active,after,label){
+   try{
+    await until(async()=>{
+     const s=await state(),e=await events();
+     if(e.some(x=>x.error)||(!s.hidden&&s.status))throw Error(label+' browser rejected request');
+     return s.active===active&&s.pressed===String(active)&&e.slice(after).some(x=>!x.error&&x.active===active);
+    },label,12000);
+   }catch(e){throw Error(String(e)+' state='+JSON.stringify(await state())+' events='+JSON.stringify(await events()))}
+   const result={state:await state(),events:await events()};
+   console.log('FULLSCREEN_TRANSITION '+JSON.stringify({name,label,...result}));
+   fs.writeFileSync(path.join(out,name+'-fullscreen-'+(active?'entry':'exit')+'.json'),JSON.stringify(result,null,2));
+   return result;
+  }
   await click('fullscreen');
-  try{await until(async()=>{const s=await state();if(!s.hidden&&s.status)throw Error(name+' '+JSON.stringify(s));return s.active&&s.pressed==='true'},name+' actual native entry',8000);}
-  catch(e){throw Error(String(e)+' state='+JSON.stringify(await state())+' events='+JSON.stringify(await ev('window.__fullscreenEvents')))}
-  const entered=await state();await screen(name+'-native-fullscreen');
+  const entry=await transition(true,0,name+' actual native entry and event');
+  const entered=entry.state;
+  await screen(name+'-native-fullscreen');
+  const count=(await events()).length;
   await click('fullscreen');
-  await until(async()=>{const s=await state();return !s.active&&s.pressed==='false'},name+' actual native exit',8000);
-  const exited=await state(),events=await ev('window.__fullscreenEvents');
-  await assert(events.some(x=>x.active===true)&&events.some(x=>x.active===false)&&!events.some(x=>x.error),name+' native fullscreen entry/exit events');
-  observed.push({name,before,entered,exited,events});
+  const exit=await transition(false,count,name+' actual native exit and event');
+  const exited=exit.state,recorded=exit.events;
+  await assert(recorded.some(x=>x.active===true&&!x.error)&&recorded.slice(count).some(x=>x.active===false&&!x.error)&&!recorded.some(x=>x.error),name+' native fullscreen entry/exit events');
+  observed.push({name,before,entered,exited,events:recorded});
  }
  await nav(origin+'/index.html');await roundtrip('campaign');
  await assert(await ev('Campaign.snapshot().completed===0'),'campaign fullscreen preserves empty progress');
