@@ -7,7 +7,7 @@
   const lines=[];
   const check=(v,label)=>{if(!v)throw new Error(label);lines.push('PASS '+label);};
   try{
-    const markup=await (await fetch('../index.html')).text();
+    const markup=await (await fetch('../stage1.html')).text();
     const doc=new DOMParser().parseFromString(markup,'text/html');
     document.body.append(document.importNode(doc.querySelector('main'),true));
     const phone=location.search!=='?desk',treasure=location.search==='?phone';

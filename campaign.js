@@ -25,8 +25,8 @@
   const script=document.currentScript,base=new URL('.',script.src),id=Number(script.dataset.stage||0);
   let state=fresh(),available=true;
   function read(){
-    try{state=normalize(JSON.parse(localStorage.getItem(KEY)||'null'));}
-    catch{available=false;}
+    try{const raw=localStorage.getItem(KEY);available=true;try{state=normalize(JSON.parse(raw||'null'));}catch{state=fresh();}}
+    catch{available=false;state=fresh();}
     return state;
   }
   function write(next){

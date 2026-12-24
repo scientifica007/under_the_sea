@@ -8,3 +8,5 @@ Stage 1-3 engines/art unchanged. Actual child-tested binary identity not indepen
 Campaign localStorage key uts.campaign.v1. New players start at stage 1; earlier completion cannot be inferred from the legacy games (no persistent win flag). Completing/replaying any unlocked stage never relocks stages. Client-side progression is a game rule, not an authentication boundary.
 Local URL: http://127.0.0.1:8005/ (from repository root).
 No public deployment until owner approval. Stage 4 save is separate; stages 1–3 retain their original session-only checkpoints.
+
+P04.06: browser suite tests locked direct URLs, full deterministic input routes through classic 1 and 2 UI fixtures, stage 3 ending via seeded checkpoint, real stage 3-to-4 button, preservation of completion, mobile map, and full adventure replay. The stage 3 fixture does not prove the complete stage 3 route. Fixed the legacy Stage 1 fixture markup path after root became the map. Stage 4 exports campaign state in diagnostics.

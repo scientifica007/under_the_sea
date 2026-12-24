@@ -16,7 +16,7 @@ function render(){
  const locked=new URLSearchParams(location.search).has('locked');
  $('message').textContent=!C.available()?'الحفظ غير متاح في هذا المتصفح؛ لن يمكن فتح المراحل بصورة دائمة.':locked?'أكمل المرحلة السابقة أولًا.':'';
 }
-$('reset').onclick=()=>{if(confirm('حذف تقدم الحملة وحفظ المغامرة الرابعة والبدء من جديد؟')){C.reset();location.replace('index.html')}};
+$('reset').onclick=()=>{if(confirm('حذف تقدم الحملة وحفظ المغامرة الرابعة والبدء من جديد؟')){if(C.reset())location.replace('index.html');else $('message').textContent='تعذّر إعادة الحملة؛ تحقق من إعدادات الحفظ.'}};
 $('export').onclick=()=>{const data={version:C.VERSION,progress:C.snapshot(),scope:'local campaign progression'};const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='uts-campaign-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 window.addEventListener('storage',render);window.addEventListener('pageshow',render);
 render();

@@ -127,7 +127,7 @@ function metrics(){
 $('export').onclick=()=>{
   let practice=null;try{practice=JSON.parse(localStorage.getItem('uts.practice.time.v1'))}catch{}
   tickCard();
-  const data={...g.diagnostics(),frame_timing:metrics(),save_status:saveState,practice,open_card:cardMode?{id:cardMode,seconds:+cardSeconds.toFixed(2),pages:read}:null};
+  const data={...g.diagnostics(),campaign:window.Campaign?.snapshot()??null,frame_timing:metrics(),save_status:saveState,practice,open_card:cardMode?{id:cardMode,seconds:+cardSeconds.toFixed(2),pages:read}:null};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='uts-p03-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
