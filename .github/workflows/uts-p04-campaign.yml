@@ -11,21 +11,38 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build and verify reproducible unified package
+        run: |
+          python3 tests/qualify-campaign.py "$RUNNER_TEMP/uts-campaign-delivery" "$RUNNER_TEMP/uts-campaign-extracted" --commit "$GITHUB_SHA"
+          mkdir -p qa-evidence
+          cp "$RUNNER_TEMP/uts-campaign-delivery/package-qualification.json" qa-evidence/
       - name: Campaign progression
-        run: node tests/campaign.cjs
+        run: |
+          cd "$RUNNER_TEMP/uts-campaign-extracted"
+          node tests/campaign.cjs
       - name: Preserved classic routes
         run: |
+          cd "$RUNNER_TEMP/uts-campaign-extracted"
           node tests/play.cjs
           node tests/stage2.cjs
           node tests/stage3.cjs
       - name: Full adventure routes
         run: |
+          cd "$RUNNER_TEMP/uts-campaign-extracted"
           node slice/test.cjs
           node slice/alpha-test.cjs
       - name: Full adventure browser
         env:
           CHROME_BIN: /usr/bin/google-chrome
-        run: node slice/browser-qa.cjs
+        run: |
+          export UTS_QA_OUT="$GITHUB_WORKSPACE/qa-evidence"
+          cd "$RUNNER_TEMP/uts-campaign-extracted"
+          node slice/browser-qa.cjs
+      - name: Preserve qualified local campaign
+        if: success()
+        run: |
+          cp "$RUNNER_TEMP/uts-campaign-delivery/UTS-CAMPAIGN-0.11.0-rc1-local.zip" qa-evidence/
+          cp "$RUNNER_TEMP/uts-campaign-delivery/UTS-CAMPAIGN-0.11.0-rc1-local.zip.sha256" qa-evidence/
       - name: Evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

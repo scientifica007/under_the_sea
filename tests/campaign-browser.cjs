@@ -4,7 +4,10 @@ module.exports=async({cmd,ev,nav,until,origin,assert,screen})=>{
  const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
  const waitPath=p=>until(()=>ev('location.pathname.endsWith('+JSON.stringify(p)+')&&document.readyState==="complete"').catch(()=>false),'navigate '+p);
  await nav(origin+'/index.html');await ev('localStorage.removeItem("uts.campaign.v1");localStorage.removeItem("uts.delivery.alpha.v5");localStorage.removeItem("uts.delivery.slice.v1")');await nav(origin+'/index.html?fresh=1');
- await assert(await ev('Campaign.snapshot().completed===0&&document.querySelectorAll(".stage:disabled").length===3'),'campaign fresh: only stage 1 unlocked');await screen('campaign-fresh');
+ await assert(await ev('Campaign.snapshot().completed===0&&document.querySelectorAll(".stage:disabled").length===3'),'campaign fresh: only stage 1 unlocked');await until(()=>ev('document.querySelectorAll(".stage-picture").length===4'),'four illustrated cards');
+ const raster=await ev('Array.from(document.querySelectorAll(".stage-picture"),c=>({url:c.toDataURL(),colors:new Set(Array.from(c.getContext("2d").getImageData(0,0,c.width,c.height).data).filter((v,i)=>i%4!==3)).size}))');
+ await assert(raster.length===4&&new Set(raster.map(x=>x.url)).size===4&&raster.every(x=>x.colors>25),'four distinct illustrated stage cards');
+ const freshMap=await ev('document.getElementById("map").toDataURL()');await screen('campaign-fresh');
  for(const [url,id] of [['stage2.html',2],['stage3.html',3],['slice/',4]]){
    await cmd('Page.navigate',{url:origin+'/'+url});
    await until(()=>ev('location.search==="?locked='+id+'"&&document.querySelectorAll(".stage").length===4').catch(()=>false),'locked stage '+id);
@@ -35,7 +38,7 @@ module.exports=async({cmd,ev,nav,until,origin,assert,screen})=>{
  await screen('campaign-stage3-win');await ev('document.querySelector("#win button[onclick*=slice]").click()');await waitPath('/slice/');
  await assert(await ev('Campaign.snapshot().last===4&&Campaign.snapshot().completed===3'),'actual stage 3 next button opens stage 4');
  await nav(origin+'/index.html');await assert(await ev('document.querySelectorAll(".stage.done").length===3&&!document.querySelectorAll(".stage")[3].disabled'),'all previous stages accessible and fourth open');
- await screen('campaign-three-complete');
+ await assert((await ev('document.getElementById("map").toDataURL()'))!==freshMap,'map visibly reflects completed stages');await screen('campaign-three-complete');
  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await assert(await ev('document.documentElement.scrollWidth<=innerWidth+1'),'campaign mobile width');await screen('campaign-mobile');
  await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
