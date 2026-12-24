@@ -1,0 +1,188 @@
+@font-face{font-family:Kufi;src:url('../fonts/kufi.woff') format('woff');font-display:swap}*{box-sizing:border-box}body{margin:0;background:#101d32;color:#fff3d0;font-family:Kufi,system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}main{width:min(1050px,98vw)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 4px}h1{margin:0;font-size:clamp(17px,3vw,27px);color:#ffe69b}small,.note{color:#8dcad7;font-size:12px}.buttons{display:flex;gap:6px}button{font:inherit;color:#f9f6e3;background:#22445d;border:1px solid #67b7bc;border-radius:7px;padding:7px 12px;cursor:pointer;touch-action:none}button:hover,button:focus-visible{background:#396c7f;outline:2px solid #ffd77c}#view{position:relative;overflow:hidden;border:3px solid #426e87;border-radius:11px;box-shadow:0 15px 38px #050d1d}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}#objective{position:absolute;top:10px;right:10px;max-width:88%;padding:6px 12px;background:#101d32e8;border:1px solid #8bced5;border-radius:7px;font-size:clamp(10px,1.7vw,15px)}#dialog{position:absolute;bottom:8px;right:10px;left:10px;background:#101d32f0;border:2px solid #e7bd66;border-radius:9px;padding:9px 13px;font-size:clamp(12px,1.8vw,17px)}#dialog p{margin:5px 0}#speaker{color:#ffe28c}#paused{position:absolute;inset:0;background:#102137cc;display:grid;place-content:center;gap:14px;text-align:center}[hidden]{display:none!important}footer{font-size:12px;color:#addef0}#touch{display:none;direction:ltr;gap:8px;justify-content:center}#touch button{min-width:54px;min-height:44px}.note{text-align:center;margin:6px}@media(pointer:coarse){#touch{display:flex}}
+#finished{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#123147e8;padding:16px;z-index:3}#finished strong{font-size:clamp(22px,4vw,42px);color:#ffe59a}#finished p{font-size:clamp(12px,2vw,18px)}#finished button{justify-self:center}
+
+#scene-name{position:absolute;top:10px;left:10px;background:#10263be0;border:1px solid #8dbcc7;color:#ffdf98;border-radius:5px;padding:5px 8px;font-size:clamp(9px,1.4vw,13px)}#objective{max-width:68%;border-color:#d1d7b4}#portrait{width:clamp(44px,8vw,76px);height:auto;float:right;margin-left:12px;background:#274b60;border:1px solid #a7cad1;border-radius:7px}#dialog{min-height:90px}#dialog:after{content:'';display:block;clear:both}
+
+#save-state{color:#94c6ae;font-size:11px}#view{isolation:isolate}#paused{z-index:4}#finished{z-index:5}
+
+/* Child-facing mission card outside the world; large text and redundant direction cue. */
+#mission-panel{display:flex;align-items:center;gap:12px;padding:9px 12px;margin:0 0 8px;background:#193951;border:2px solid #e7c574;border-radius:10px;min-height:64px}#mission-progress{flex:0 0 105px;display:grid;gap:4px;text-align:center;font-size:12px;color:#ffe59a}#mission-meter{width:100%;height:10px;accent-color:#f8d36b}#mission-content{min-width:0;flex:1;display:grid;gap:3px}#objective{position:static;max-width:none;padding:0;background:none;border:0;font-size:clamp(14px,2vw,20px);line-height:1.55;color:#fff0b7}#mission-help{font-size:clamp(12px,1.65vw,16px);line-height:1.65;color:#fff8e5}#mission-direction{flex:0 0 36px;text-align:center;color:#ffe59a;font:bold 29px system-ui}#dialog{line-height:1.7}#dialog p{font-size:clamp(13px,1.9vw,19px)}#hint{color:#ffdf8f;font-weight:bold}@media(max-width:560px){#mission-panel{gap:6px;padding:6px 8px;flex-wrap:wrap}#mission-progress{flex:0 0 100%;display:flex;align-items:center;gap:8px;font-size:10px}#mission-meter{flex:1}#mission-direction{flex-basis:26px}#mission-content{flex:1}#mission-help{font-size:12px}#dialog{padding:5px 8px;line-height:1.5}#dialog p{font-size:12px}}
+
+.practice-link{font:inherit;color:#fff4cd;background:#254c60;border:1px solid #8bd1c7;border-radius:7px;padding:7px 12px;display:inline-block;text-decoration:none;cursor:pointer}.practice-link:hover,.practice-link:focus-visible{outline:2px solid #ffd77c;background:#396c7f}.buttons{flex-wrap:wrap}#welcome{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:#102a40ed;padding:10px;text-align:center;overflow:auto}.welcome-card{max-width:690px;padding:15px}.welcome-card h2{color:#ffe59a;margin:6px;font-size:clamp(18px,3.4vw,32px)}.welcome-card p{font-size:clamp(12px,1.7vw,18px);line-height:1.7;margin:8px}.welcome-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.welcome-actions button{background:#36776b;border:2px solid #c4e2a7;font-weight:bold}.welcome-sub{color:#b5dce2}.practice-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#practice-status{min-height:46px}#practice-keys{display:flex;gap:8px;direction:ltr;justify-content:center;flex-wrap:wrap}#practice-keys button{min-width:56px;min-height:44px}#practice-result{padding:8px;color:#ffdfa1} @media(max-width:560px){.welcome-card{padding:0}.welcome-card p{font-size:11px;margin:4px}.welcome-card h2{font-size:16px}.welcome-actions button,.welcome-actions a{padding:4px 8px;font-size:12px}}
+
+#story{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#102539f5;overflow:auto;padding:7px}#story-card{width:min(74%,690px);display:grid;gap:5px;text-align:center;padding:8px 12px;background:#193c54;border:2px solid #f3d292;border-radius:12px;box-shadow:0 5px 16px #080f21}#story-label{color:#ffe2a0;font-size:clamp(10px,1.4vw,14px)}#story-picture{width:min(100%,560px);margin:auto;max-height:calc(100vw * .29);object-fit:contain}#story-title{font-size:clamp(17px,2.5vw,27px);color:#ffe59a;margin:1px}#story-text{font-size:clamp(12px,1.6vw,17px);line-height:1.7;margin:0}.story-actions{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;direction:rtl}.story-actions button{padding:5px 11px}.story-actions button:disabled{opacity:.45;cursor:default}#story-next{background:#36776b;border-color:#bfe3a8;font-weight:bold}#story-count{font-size:12px;direction:ltr}@media(max-width:560px){#story{padding:3px}#story-card{width:97%;padding:3px 5px;gap:2px}#story-picture{width:48%;max-height:19vw}#story-title{font-size:14px}#story-label,#story-count{font-size:9px}#story-text{font-size:10px;line-height:1.45}.story-actions{gap:3px}.story-actions button{padding:2px 6px;font-size:10px}}
+/* P02 • the book, the album, and a landscape control deck. */
+body{background:radial-gradient(ellipse at 48% 0,#204e68 0,#10253f 48%,#09152a 90%);min-height:100svh}
+header small{direction:ltr;display:block;text-align:right;font:700 11px system-ui;letter-spacing:1.8px;color:#77e9dc}
+button,.practice-link{box-shadow:0 3px #0d2338;transition:background .1s}
+button:active,.practice-link:active{transform:translateY(2px);box-shadow:none}
+#view{border-color:#69b4c0;border-bottom:5px solid #427588}
+#mission-panel{border-color:#507c90;background:#0c253d}
+#mission-direction{color:#80f1d8}
+#cover{margin:auto;width:min(448px,80%);max-height:min(23vh,22vw);object-fit:contain}
+#welcome{background:linear-gradient(#071639aa,#102940fa),repeating-linear-gradient(110deg,#0b305877 0 12px,#15375999 12px 30px)}
+.welcome-card{width:100%}
+.welcome-actions button,#story-next,#resume{background:#ffcd68;border-color:#ffefad;box-shadow:0 4px #b66b3b;color:#302443;font-weight:800}
+#start{padding:8px 26px}
+.welcome-card .welcome-sub{margin-top:16px;font-size:12px}
+#toast{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#0d1738eb;color:#fff1bd;padding:4px 11px;border:1px solid #66b7b2;border-radius:6px;font-size:clamp(11px,1.45vw,16px);max-width:92%;width:max-content;pointer-events:none}
+#dialog{z-index:2}
+#paused{place-items:center;background:#09152eee;overflow:auto;place-content:normal}
+.album{width:min(96%,560px);display:grid;gap:10px;margin:10px auto}
+.album strong,#souvenirs{color:#ffe295}
+.album>#resume{justify-self:center}
+#chapters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#chapters button{padding:6px;font-size:clamp(10px,1.55vw,15px)}
+#touch,#practice-keys{user-select:none;touch-action:none}
+#touch button[data-key=Space],#practice-keys button[data-key=Space]{margin-left:auto;background:#37756d;border:2px solid #8ce5be}
+#touch button[data-key=KeyF]{background:#3c5284}
+#touch button[data-key=KeyE]{background:#864e47;border-color:#f2bd78}
+@media(max-width:800px){
+ header{gap:6px}header small,.note{display:none}header .buttons{font-size:11px}
+ header button,header a.practice-link{padding:4px 7px}
+ #story-card{width:96%;padding:4px;gap:3px}#story-picture{width:46%}
+ #story-title{font-size:clamp(13px,2.3vw,18px)}#story-text{font-size:12px}
+ #story-label{font-size:10px}.story-actions button{font-size:11px;padding:3px 8px}
+ .welcome-card{padding:2px}.welcome-card p{margin:3px}.welcome-card h2{margin:2px}.welcome-card .welcome-sub{display:none}
+ #touch button,#practice-keys button{min-width:46px;padding:5px 10px;font-size:14px}
+ #touch,#practice-keys{gap:5px;margin-top:6px}
+}
+@media(max-width:560px){
+ #cover{width:53%}#welcome{padding:3px}#view:has(#story:not([hidden])),#view:has(#welcome:not([hidden])),#view:has(#paused:not([hidden])){min-height:345px}
+ #story-picture{width:80%;max-height:35vw}
+ .story-actions button{padding:5px 7px}#story-text{padding:2px;font-size:12px}
+ #story-title{font-size:16px}#story-card{gap:5px}
+ .welcome-card h2{font-size:19px}.welcome-card p{margin:10px 0}
+ .buttons{width:100%;justify-content:space-between;gap:4px}
+ footer{font-size:10px;gap:3px}#touch{margin-bottom:8px}
+ #mission-content{line-height:1.25}#mission-meter{width:50%}
+ #dialog{bottom:3px}#next{font-size:11px;padding:3px 11px}
+}
+@media(pointer:coarse){
+ footer>span:first-child,#hint{display:none}
+ #touch{display:flex}
+ #touch button,#practice-keys button{min-height:48px}
+ #touch button:nth-child(-n+2),#practice-keys button:nth-child(-n+2){font:bold 21px system-ui}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body{display:block}main{width:100%;padding:0 4px;position:relative}
+ header{position:absolute;top:2px;left:5px;max-width:20vw;z-index:9;padding:0}
+ header:not(.practice-head) h1,header small,#practice-status,header.practice-head h1,.note,footer span{display:none}
+ header .buttons{font-size:10px;gap:4px}header button,header a.practice-link{padding:3px 5px;font-size:10px}
+ .buttons .practice-link,.buttons #export,.buttons #reset{display:none}
+ main:has(#paused:not([hidden])) header{max-width:100%;top:auto;bottom:3px}
+ main:has(#paused:not([hidden])) .buttons>*{display:block}
+ #mission-panel{min-height:0;height:50px;gap:4px;margin:0;padding:1px 4px 1px 20vw;border:0;border-radius:0}
+ #mission-progress{display:none}#mission-help{font-size:11px;line-height:1.45}#objective{font-size:13px;line-height:1.4}
+ #view{height:calc(100vh - 107px);height:calc(100dvh - 107px);min-height:0!important;width:100%;border:0;border-radius:0;background:#0a192c}
+ #world{height:100%;object-fit:contain}
+ #touch,#practice-keys{margin:3px auto 0;gap:7px;width:99%}
+ #touch button,#practice-keys button{min-width:62px;height:49px;padding:0 8px}
+ #scene-name{font-size:10px;top:3px;left:3px;padding:2px 5px}
+ #toast{bottom:1%;font-size:10px;padding:0 5px}
+ #dialog{bottom:0;min-height:65px;padding:3px 9px;line-height:1.35;font-size:12px}
+ #dialog p{font-size:12px;margin:0}#portrait{width:45px}#next{padding:1px 8px;font-size:11px}
+ #story,#welcome,#paused{position:fixed;inset:0;z-index:20;background:#0d2139}
+ #story-card{width:min(93%,720px);display:grid;grid-template-columns:46% 1fr;gap:7px;padding:8px;align-items:center}
+ #story-picture{grid-column:1;grid-row:1 / 4;width:100%;max-height:none}#story-label,#story-title,#story-text{grid-column:2}
+ #story-text{font-size:13px}#story-title{font-size:18px}.story-actions{grid-column:1 / 3}.story-actions button{font-size:12px;padding:6px 10px}
+ #cover{width:48%;max-height:41vh}.welcome-card h2{font-size:19px}.welcome-card .welcome-sub{display:none}
+ #start,.welcome-actions a{font-size:13px;padding:4px 13px}#welcome{padding:2px}.album{gap:5px;margin:5px auto 46px}
+ #chapters button{padding:3px}.album strong,#souvenirs{font-size:12px}
+ footer{padding:0}#practice-result{margin:0;font-size:12px}
+ #view:has(#story:not([hidden])),#view:has(#welcome:not([hidden])),#view:has(#paused:not([hidden])){isolation:auto;overflow:visible}
+}
+@media(orientation:landscape) and (max-height:550px){
+ main:has(#paused:not([hidden])) header{position:fixed;z-index:25;background:#10263bfa;width:100%;justify-content:center;left:0;bottom:0;padding:6px}
+ #mission-help{font-size:12px}
+}
+@media(min-width:900px) and (min-height:550px) and (max-height:860px){
+ main{width:min(97vw,1050px,calc((100vh - 188px)*1.7778))}
+ header,footer{padding:4px}h1{font-size:20px}.buttons{font-size:12px}
+ #mission-panel{min-height:0;padding:6px 10px;margin-bottom:5px}
+ #objective{font-size:16px}#mission-help{font-size:14px}
+ .note{display:none}#story-picture{max-height:29vh}
+ #story-card{padding:5px;gap:3px}#story-title{font-size:21px}#story-text{font-size:15px}
+ .welcome-card h2{font-size:24px}.welcome-card p{font-size:15px}
+}
+
+/* P03.04 — optional collection journal; natural-height cards scroll in the pause overlay. */
+#souvenirs{display:grid;gap:5px}
+.souvenir-info{margin:0;color:#a9d7d5;font-size:12px;line-height:1.55}
+.souvenir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px}
+.souvenir-tile{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:6px 4px;background:#142a43;border:1px solid #40657a;border-radius:7px;color:#b5cdd2}
+.souvenir-tile.found{border-color:#e8bf6a;background:#3d3543;color:#fff2ba}
+.souvenir-stamp{display:grid;place-items:center;width:32px;height:32px;border:2px solid #668c9c;border-radius:7px;font:700 23px system-ui}
+.found .souvenir-stamp{border-color:#ffdc91;background:#79533c;color:#fff1ad}
+.souvenir-tile b,.souvenir-tile small{font-size:11px}
+.souvenir-tile details{width:100%;font-size:11px;color:#b5f0e3;text-align:start}
+.souvenir-tile summary{cursor:pointer;text-align:center;padding:3px;color:#f7d88e}
+.souvenir-tile details p{margin:3px 0;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:560px){.souvenir-grid{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}.souvenir-tile{padding:4px 3px}}
+
+/* UTS-P04 RC2 — classic-style immersive presentation, isolated from practice/QA. */
+body.adventure-page{display:block;overflow:hidden;min-height:0;background:#071528}
+.adventure-shell{position:relative;width:100vw!important;max-width:none!important;height:100vh;height:100dvh;margin:0;padding:0!important}
+.adventure-shell #view{position:relative;display:block;width:100%;height:100%;min-height:0!important;overflow:hidden!important;isolation:isolate!important;border:0;border-radius:0;box-shadow:none;background:#071528}
+.adventure-shell #world{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.adventure-shell .adventure-tools{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));bottom:auto;right:auto;display:flex;flex-wrap:wrap;gap:6px;max-width:42%;width:auto;padding:0;z-index:30;justify-content:flex-start;background:none}
+.adventure-shell .adventure-tools button{display:block;min-height:36px;padding:5px 9px;font-size:clamp(11px,1.15vw,15px);background:#102b49e8;border-color:#8bcbd1;color:#fff2bd}
+.adventure-shell .adventure-hud{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:min(55%,650px);z-index:1;pointer-events:none}
+.adventure-shell #mission-panel{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin:0;height:auto;min-height:0;padding:7px 10px;background:#0a2143df;border:2px solid #76b4ba;border-radius:8px;box-shadow:0 2px #0a1830}
+.adventure-shell #mission-progress{display:grid;flex:0 0 82px;font-size:11px}
+.adventure-shell #mission-meter{width:100%}
+.adventure-shell #scene-name{position:static;background:none;padding:0;border:0;color:#f2cd83;font-size:clamp(10px,1.2vw,13px);text-align:right}
+.adventure-shell #objective{position:static;padding:0;font-size:clamp(13px,1.6vw,19px);line-height:1.4}
+.adventure-shell #mission-help{font-size:clamp(11px,1.3vw,15px);line-height:1.45}
+.adventure-shell #mission-direction{flex-basis:24px;font-size:25px}
+.adventure-shell .adventure-footer{position:absolute;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:95%;display:flex;gap:8px;justify-content:center;align-items:center;padding:5px 9px;background:#0a2145cc;border:1px solid #689ba9;border-radius:7px;pointer-events:none;z-index:1;font-size:clamp(10px,1vw,13px);color:#e5f4ef}
+.adventure-shell .adventure-footer span{display:inline}.adventure-shell #hint{display:none}.adventure-shell #save-state{font-size:10px}
+.adventure-shell #touch{position:absolute;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:auto;margin:0;justify-content:space-between;align-items:end;z-index:2;pointer-events:none;--padsize:clamp(46px,min(9vw,15vh),78px)}
+.adventure-shell #touch>div{display:flex;gap:clamp(6px,1.2vw,12px);align-items:end}
+.adventure-shell #touch button{pointer-events:auto;margin:0;min-width:0;width:var(--padsize);height:var(--padsize);min-height:44px;padding:3px;font-size:clamp(11px,1.45vw,17px);background:#153553e8;border:2px solid #83c5d0;box-shadow:inset 0 2px #a7e2df44,0 3px #071c32}
+.adventure-shell #touch [data-key=ArrowLeft],.adventure-shell #touch [data-key=ArrowRight]{font:bold 25px system-ui}
+.adventure-shell #touch [data-key=Space]{background:#ffcc59;color:#2c2443;border-color:#fff0b0;width:calc(var(--padsize)*1.1);height:calc(var(--padsize)*1.1)}
+.adventure-shell #touch [data-key=KeyF]{color:#a8f9ed;background:#354d80}
+.adventure-shell #touch [data-key=KeyE]{color:#fff0c0;background:#89534e}
+.adventure-shell #touch button:active{transform:translateY(3px);filter:brightness(1.2)}
+.adventure-shell #view:not([data-mode=play]) #touch,.adventure-shell #view:not([data-mode=play]) .adventure-footer{display:none!important}
+.adventure-shell #view:is([data-mode=welcome],[data-mode=story],[data-mode=paused]) .adventure-hud{visibility:hidden}
+.adventure-shell #dialog{bottom:max(18px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:min(86%,820px);background:#0a1c40f5;border:2px solid #ffc66c;box-shadow:0 4px #09152f;z-index:5}
+.adventure-shell #toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 48px)}
+.adventure-shell :is(#story,#welcome,#paused){position:absolute;inset:0;overflow:auto;z-index:20;padding:52px 12px 12px;background:#102539ed;place-content:normal}
+.adventure-shell #story-card{width:min(92%,760px);max-width:none}
+.adventure-shell #story-picture{max-height:40dvh;width:min(100%,560px)}
+.adventure-shell #cover{max-height:38dvh}
+.adventure-shell .album{margin:0 auto;max-width:660px;align-self:start}
+.adventure-shell .album-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:6px}
+.adventure-shell #screen-status{position:absolute;top:56px;left:8px;max-width:min(80%,480px);z-index:31;padding:6px 10px;color:#fff0b9;background:#18344b;border:1px solid #ffcf7a;border-radius:6px;font-size:12px}
+@media(pointer:coarse){
+ .adventure-shell #touch{display:flex}
+ .adventure-shell .adventure-footer{display:none!important}
+ .adventure-shell #toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--padsize,64px) + 7px)}
+}
+@media(orientation:portrait){
+ .adventure-shell #world{object-position:center 49%}
+ .adventure-shell .adventure-tools{max-width:96%;left:8px;right:8px;justify-content:center}
+ .adventure-shell .adventure-hud{top:58px;left:8px;right:8px;width:auto}
+ .adventure-shell #mission-panel{padding:7px;gap:6px}
+ .adventure-shell #mission-progress{flex-basis:64px}
+ .adventure-shell #touch{--padsize:clamp(46px,12vw,68px);left:8px;right:8px;bottom:max(16px,env(safe-area-inset-bottom))}
+ .adventure-shell #touch>div{gap:5px}
+ .adventure-shell #dialog{width:94%;bottom:18px}
+ .adventure-shell #story-card{width:98%;display:grid;grid-template-columns:1fr}
+ .adventure-shell #story-picture{width:100%;max-height:34dvh}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .adventure-shell .adventure-tools{top:5px;left:5px;max-width:42%;gap:4px}
+ .adventure-shell .adventure-tools button{min-height:30px;font-size:10px;padding:3px 6px}
+ .adventure-shell .adventure-hud{top:5px;right:5px}
+ .adventure-shell #mission-panel{padding:4px 6px;gap:4px}
+ .adventure-shell #mission-progress{display:none}
+ .adventure-shell #scene-name{font-size:9px}.adventure-shell #objective{font-size:12px}.adventure-shell #mission-help{font-size:10px}
+ .adventure-shell #touch{--padsize:clamp(44px,14vh,64px);bottom:7px}
+ .adventure-shell :is(#story,#welcome,#paused){padding:38px 7px 7px}
+ .adventure-shell #story-card{grid-template-columns:46% 1fr;max-height:none;padding:6px}
+ .adventure-shell #story-picture{max-height:62dvh;width:100%}
+ .adventure-shell #dialog{bottom:7px}
+}
