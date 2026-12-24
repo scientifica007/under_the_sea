@@ -17,7 +17,7 @@ const CampaignArt=(()=>{
  function mail(x,y){place(x,y,()=>{halo(0,-22,35,'#f9e7a550');box(-22,-34,45,29,4,ink);box(-19,-31,39,23,3,cream);path([-18,-29,0,-16,18,-29],'#ac6b55',2);path([-18,-10,-8,-20,0,-16,8,-20,18,-10],'#ac6b55',1);dot(0,-16,4,'#d95663');glint(22,-36,3,cream);});}
  function landmark(i,x,y,s=1){
  place(x,y,()=>{
-  if(i===0){place(-25,3,()=>Buildings.building('home',0,0),.27);place(25,-1,()=>Buildings.restaurant(0,0,{delivered:false,ending:-1}),.3);Ocean.bell(8,-16,1,.75);}
+  if(i===0){place(-25,3,()=>Buildings.building('home',0,0),.27);place(27,-1,()=>place(0,-218,()=>Buildings.restaurant(0,0,{delivered:false,ending:-1})),.23);Ocean.bell(8,-16,1,.75);}
   else if(i===1){for(let j=0;j<4;j++)Ocean.jelly(-30+j*20,-24+(j%2)*14,j,.68);for(let j=0;j<3;j++)Ocean.sponge(-22+j*24,0,j,.6);}
   else if(i===2){lighthouse(12,0);place(-38,1,()=>station(0,0),.63);}
   else{station(5,0);mail(-34,-2);Crew.snail(32,0,0,.65);}
