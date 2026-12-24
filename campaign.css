@@ -7,3 +7,5 @@
 .stage.locked{opacity:1}.stage.locked .stage-picture{filter:saturate(.55) brightness(.72)}
 .stage.open{box-shadow:0 0 0 2px #7be9c133,inset 0 -4px #1a625e}.stage.done{box-shadow:inset 0 -4px #735943}
 @media(max-width:620px){#stages{gap:8px;padding:9px}.stage b{font-size:12px}.stage span{font-size:10px}.stage{min-height:0}}
+
+#fullscreen{white-space:nowrap}#screen-status{font-size:12px;text-align:center;color:#ffd18c}html:fullscreen body{min-height:100%;overflow:auto}html:fullscreen main{max-width:min(1440px,96vw);padding:12px}html:fullscreen #map{max-height:34dvh;object-fit:contain}html:fullscreen .stage-picture{max-height:24dvh;object-fit:contain}html:fullscreen header h1{margin:4px}html:fullscreen footer{margin:8px 0}

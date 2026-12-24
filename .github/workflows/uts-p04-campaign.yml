@@ -41,8 +41,8 @@ jobs:
       - name: Preserve qualified local campaign
         if: success()
         run: |
-          cp "$RUNNER_TEMP/uts-campaign-delivery/UTS-CAMPAIGN-0.11.0-rc1-local.zip" qa-evidence/
-          cp "$RUNNER_TEMP/uts-campaign-delivery/UTS-CAMPAIGN-0.11.0-rc1-local.zip.sha256" qa-evidence/
+          cp "$RUNNER_TEMP/uts-campaign-delivery/UTS-CAMPAIGN-0.11.0-rc2-local.zip" qa-evidence/
+          cp "$RUNNER_TEMP/uts-campaign-delivery/UTS-CAMPAIGN-0.11.0-rc2-local.zip.sha256" qa-evidence/
       - name: Evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -11,9 +11,9 @@ import zipfile
 from functools import partial
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.11.0-campaign-rc1"
+VERSION = "0.11.0-campaign-rc2"
 FILES = [
-    "index.html", "campaign.js", "campaign-ui.js", "campaign-art.js", "campaign.css",
+    "index.html", "campaign.js", "campaign-ui.js", "campaign-art.js", "campaign.css", "screen-mode.js",
     "stage1.html", "stage2.html", "stage3.html", "style.css",
     "app.js", "stage2-app.js", "stage3-app.js",
     "stage2-game.js", "stage3-game.js", "stage2-art.js", "stage3-art.js",
@@ -76,7 +76,7 @@ def main():
                 payload[src.relative_to(ROOT).as_posix()] = src.read_bytes()
     manifest = {name: digest(data) for name, data in sorted(payload.items())}
     payload["MANIFEST.sha256"] = "".join(f"{sha}  {name}\n" for name, sha in manifest.items()).encode()
-    archive = out / "UTS-CAMPAIGN-0.11.0-rc1-local.zip"
+    archive = out / "UTS-CAMPAIGN-0.11.0-rc2-local.zip"
     second = out / ".repeat.zip"
     build(archive, payload)
     build(second, payload)
@@ -114,7 +114,7 @@ def main():
         "http_responses_verified": len(payload) + 2, "repeat_build_equal": True,
         "archive_crc": "PASS", "scope": "local package integrity and loopback HTTP only",
     }
-    (out / "UTS-CAMPAIGN-0.11.0-rc1-local.zip.sha256").write_text(f"{sha}  {archive.name}\n")
+    (out / "UTS-CAMPAIGN-0.11.0-rc2-local.zip.sha256").write_text(f"{sha}  {archive.name}\n")
     (out / "package-qualification.json").write_text(json.dumps(report, indent=2) + "\n")
     print("PACKAGE_QUALIFICATION " + json.dumps(report))
 

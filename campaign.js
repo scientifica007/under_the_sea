@@ -1,7 +1,7 @@
 /* UTS-P04 — campaign progress is independent of each game's engine and save. */
 (function(root){
   'use strict';
-  const KEY='uts.campaign.v1', VERSION='0.11.0-campaign-rc1';
+  const KEY='uts.campaign.v1', VERSION='0.11.0-campaign-rc2';
   const STAGES=Object.freeze([
     {id:1,title:'الجرس الذي جرفه المدّ',url:'stage1.html',mark:'bell'},
     {id:2,title:'سرّ القناديل المفقودة',url:'stage2.html',mark:'jelly'},

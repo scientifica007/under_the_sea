@@ -150,8 +150,9 @@ function ui(){
   $('mission-meter').value=g.won?5:idx-.5;
   put('mission-direction',m.at===null?'':Math.abs(m.at-g.p.x)<38?'↓':m.at>g.p.x?'→':'←');
   put('save-state',saveState);
+  $('view').dataset.mode=menuOpen?'welcome':cardMode?'story':paused?'paused':g.speech.length?'dialogue':'play';
   const hint=g.target?g.target[1]+(matchMedia('(pointer:coarse)').matches?' · تفاعل':' · E'):g.notice;
-  if(menuOpen||cardMode||paused){put('hint','');$('toast').hidden=true;return}
+  if(menuOpen||cardMode||paused){put('hint','');$('toast').hidden=true;$('dialog').hidden=true;return}
   put('hint',hint);put('toast',g.noticeTTL>0?g.notice:hint);
   $('toast').hidden=menuOpen||paused||!!g.speech.length||!$('toast').textContent;
   $('dialog').hidden=!g.speech.length||!!cardMode;
@@ -170,6 +171,17 @@ function frame(now){
   }
   g.camera(c.width);Pixel.set(ctx);DeliveryArt.draw(g,c.width);ui();requestAnimationFrame(frame);
 }
+// Resize the world at its native 288px height, as in the classic stages.
+function resizeWorld(){
+  const view=$('view'),w=Math.max(354,Math.min(696,Math.round(288*view.clientWidth/Math.max(1,view.clientHeight))));
+  // In portrait retain the original camera width; the canvas is fitted without stretching.
+  const width=view.clientWidth<view.clientHeight?512:w;
+  if(c.width!==width){c.width=width;Pixel.set(ctx);g.snap=true;}
+}
+window.addEventListener('resize',resizeWorld);
+document.addEventListener('fullscreenchange',()=>{keys.clear();resizeWorld();});
+if(typeof ResizeObserver==='function')new ResizeObserver(resizeWorld).observe($('view'));
+resizeWorld();
 $('mute').textContent=Sound.muted?'صامت':'الصوت';
 PilotSprite.ready.then(()=>{
   StoryCards.draw($('cover').getContext('2d'),'sailing');
