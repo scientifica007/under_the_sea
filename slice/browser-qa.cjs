@@ -68,9 +68,21 @@ async function nativeFullscreen(origin){
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const chrome=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));if(!chrome)throw Error('Set CHROME_BIN to Chrome/Chromium');
 const nativeOnly=process.env.UTS_FULLSCREEN_ONLY==='1';
-proc=spawn(chrome,[...(nativeOnly?[]:['--headless']),'--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1280,900','about:blank'],{stdio:'ignore'});
-const port=await until(()=>{try{return Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0])}catch{return false}},'browser startup');
-const pages=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json(),target=pages.find(x=>x.type==='page');socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j});
+const browserLog=path.join(out,nativeOnly?'native-chrome.log':'headless-chrome.log');
+const logfd=fs.openSync(browserLog,'w');
+let launchError='',exitState=null;
+try{
+ proc=spawn(chrome,[...(nativeOnly?['--ozone-platform=x11','--disable-gpu','--no-first-run','--no-default-browser-check']:['--headless']),'--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1280,900','about:blank'],{stdio:['ignore',logfd,logfd]});
+}finally{fs.closeSync(logfd);}
+proc.on('error',e=>{launchError=String(e)});
+proc.on('exit',(code,signal)=>{exitState={code,signal}});
+function launchCheck(){if(launchError||exitState)throw Error('Chrome launch failed '+JSON.stringify({launchError,exitState,display:process.env.DISPLAY,log:fs.readFileSync(browserLog,'utf8').slice(-3500)}))}
+let port;
+try{
+ port=await until(()=>{launchCheck();try{return Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0])}catch{return false}},'browser startup',45000);
+}catch(e){throw Error(String(e)+' DISPLAY='+process.env.DISPLAY+' log='+fs.readFileSync(browserLog,'utf8').slice(-3500))}
+const target=await until(async()=>{launchCheck();try{return (await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(x=>x.type==='page'&&x.webSocketDebuggerUrl)}catch{return false}},'browser page target',20000);
+socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j});
 socket.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(!p)return;pending.delete(m.id);if(m.error)p.reject(Error(m.error.message));else p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);else if(m.method==='Network.loadingFailed'&&!m.params.canceled)failed.push(m.params.errorText)};
 await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');
 if(nativeOnly){await nativeFullscreen(origin);return;}

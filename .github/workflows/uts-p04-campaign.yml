@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Build and verify reproducible unified package
+        id: package
         run: |
           python3 tests/qualify-campaign.py "$RUNNER_TEMP/uts-campaign-delivery" "$RUNNER_TEMP/uts-campaign-extracted" --commit "$GITHUB_SHA"
           mkdir -p qa-evidence
@@ -44,8 +45,18 @@ jobs:
         run: |
           export UTS_QA_OUT="$GITHUB_WORKSPACE/qa-evidence"
           cd "$RUNNER_TEMP/uts-campaign-extracted"
-          xvfb-run -a -s '-screen 0 1280x900x24' bash -c 'openbox > /tmp/uts-openbox.log 2>&1 & sleep 1; node slice/browser-qa.cjs'
+          xvfb-run -a -e "$UTS_QA_OUT/xvfb.log" -s '-screen 0 1280x900x24 -ac' bash -c '
+            set -e
+            echo "DISPLAY=$DISPLAY"
+            openbox > "$UTS_QA_OUT/openbox.log" 2>&1 &
+            wm=$!
+            trap "kill $wm 2>/dev/null || true" EXIT
+            sleep 1
+            kill -0 "$wm"
+            node slice/browser-qa.cjs
+          '
       - name: Full adventure browser
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         env:
           CHROME_BIN: /usr/bin/google-chrome
         run: |
