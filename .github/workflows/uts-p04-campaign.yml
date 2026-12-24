@@ -17,6 +17,7 @@ jobs:
         run: |
           node tests/play.cjs
           node tests/stage2.cjs
+          node tests/stage3.cjs
       - name: Full adventure routes
         run: |
           node slice/test.cjs

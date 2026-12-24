@@ -1,5 +1,4 @@
-// Cross-page QA. Classic 1/2 use full input routes; classic 3 tests the actual
-// final interaction from an explicitly seeded finish checkpoint, not a full route.
+// Cross-page QA: all three classics use complete input routes from a fresh start.
 const fs=require('node:fs'),path=require('node:path');
 module.exports=async({cmd,ev,nav,until,origin,assert,screen})=>{
  const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
@@ -28,8 +27,11 @@ module.exports=async({cmd,ev,nav,until,origin,assert,screen})=>{
  await ev('document.querySelectorAll(".stage")[2].click()');await waitPath('/stage3.html');
  await assert(await ev('Campaign.snapshot().last===3'),'map launches classic stage 3');
  await nav(origin+'/tests/campaign-fixture.html?stage=3');await until(()=>ev('document.documentElement.dataset.ready==="yes"'),'classic 3 fixture');
- await ev('(()=>{const t=campaignTest,g=t.g;t.begin();g.briefed=true;g.powered=[true,true,true];g.bossHits=3;g.p.x=5540;g.p.y=218;g.p.v=0;g.p.ground=true;t.press("use");while(g.speech.length)t.press("use");for(let i=0;i<540;i++)t.step(0);t.finish();return g.won;})()');
- await assert(await ev('Campaign.snapshot().completed===3&&!document.getElementById("win").hidden'),'classic 3 seeded finish checkpoint commits unlock');
+ const route3=read('stage3-route.js').split("if(typeof module")[0];
+ const result3=await ev('(()=>{'+route3+';const t=campaignTest;t.begin();const result=playStage3(Tide,{game:t.g,step:t.step,press:t.press});t.finish();return result;})()');
+ await assert(result3.visited.length===12&&result3.deaths===0,'classic 3 complete input route through stations and three boss phases');
+ console.log('STAGE3_BROWSER_ROUTE '+JSON.stringify(result3));
+ await assert(await ev('Campaign.snapshot().completed===3&&!document.getElementById("win").hidden'),'classic 3 full UI route commits unlock');
  await screen('campaign-stage3-win');await ev('document.querySelector("#win button[onclick*=slice]").click()');await waitPath('/slice/');
  await assert(await ev('Campaign.snapshot().last===4&&Campaign.snapshot().completed===3'),'actual stage 3 next button opens stage 4');
  await nav(origin+'/index.html');await assert(await ev('document.querySelectorAll(".stage.done").length===3&&!document.querySelectorAll(".stage")[3].disabled'),'all previous stages accessible and fourth open');
